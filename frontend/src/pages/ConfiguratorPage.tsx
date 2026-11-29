@@ -1,34 +1,63 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { MotorcycleIllustration } from '../components/MotorcycleIllustration'
 import { btn } from '../components/styles'
 import { ErrorAlert, Spinner } from '../components/ui'
 import { api, ApiError, errorMessage } from '../services/api'
 import { calculatePrice } from '../services/pricing'
-import type { Accessory, ModelDetail, ModelSummary } from '../types'
+import type { Accessory, Configuration, ConfigurationInput, ModelDetail, ModelSummary } from '../types'
 import { formatPrice } from '../utils/format'
 
 const selectedCard = 'border-red-600 ring-1 ring-red-600'
 const idleCard = 'border-zinc-200 hover:border-zinc-400'
 
-/** Configurador: /configurador/:slug. O modelo vem do URL; versão, cor e acessórios ficam em estado local. */
+/**
+ * Configurador. Duas rotas usam esta página:
+ *  - /configurador/:slug        → nova configuração (o modelo vem do URL)
+ *  - /minhas-motas/:id/editar   → editar (o modelo vem da configuração guardada)
+ */
 export function ConfiguratorPage() {
-  const { slug } = useParams<{ slug: string }>()
+  const params = useParams<{ slug?: string; id?: string }>()
+  const editId = params.id !== undefined ? Number(params.id) : null
+  const invalidId = editId !== null && !(Number.isInteger(editId) && editId > 0)
   const navigate = useNavigate()
 
   const [models, setModels] = useState<ModelSummary[]>([])
+  // Na edição, o modelo vem da configuração (ou do seletor "Modelo")
+  const [editSlug, setEditSlug] = useState<string | null>(null)
+  const slug = params.slug ?? editSlug
   const [loaded, setLoaded] = useState<{ slug: string; model: ModelDetail | null; error: string | null } | null>(null)
+  const [editError, setEditError] = useState<string | null>(null)
 
   const [versionId, setVersionId] = useState<number | null>(null)
   const [colorId, setColorId] = useState<number | null>(null)
   const [accessoryIds, setAccessoryIds] = useState<Set<number>>(new Set())
+  const [name, setName] = useState<string | null>(null) // null = nome automático ("Modelo Versão")
+
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
 
   // Lista de modelos, para o seletor "Modelo"
   useEffect(() => {
     api.get<ModelSummary[]>('/models').then(setModels).catch(() => setModels([]))
   }, [])
 
-  // Carregar o modelo (com versões, cores e acessórios) sempre que o slug do URL muda
+  // Edição: carregar a configuração guardada e pré-preencher as escolhas
+  useEffect(() => {
+    if (editId === null || invalidId) return
+    api
+      .get<Configuration>(`/configurations/${editId}`)
+      .then((c) => {
+        setVersionId(c.version.id)
+        setColorId(c.color.id)
+        setAccessoryIds(new Set(c.accessories.map((a) => a.id)))
+        setName(c.name)
+        setEditSlug(c.model.slug) // dispara o carregamento do modelo (efeito seguinte)
+      })
+      .catch((e) => setEditError(e instanceof ApiError && e.status === 404 ? 'Configuração não encontrada' : errorMessage(e)))
+  }, [editId, invalidId])
+
+  // Carregar o modelo (com versões, cores e acessórios) sempre que o slug muda
   useEffect(() => {
     if (!slug) return
     let cancelled = false // evita usar a resposta de um pedido antigo se o utilizador mudar de modelo depressa
@@ -37,9 +66,10 @@ export function ConfiguratorPage() {
       .then((m) => {
         if (cancelled) return
         setLoaded({ slug, model: m, error: null })
-        // Escolhas por omissão: primeira versão e primeira cor; mantém só os acessórios compatíveis
-        setVersionId(m.versions[0]?.id ?? null)
-        setColorId(m.colors[0]?.id ?? null)
+        // Mantém as escolhas que existem neste modelo (ex.: as da configuração em edição);
+        // caso contrário usa a primeira versão e a primeira cor. Acessórios: só os compatíveis.
+        setVersionId((v) => (m.versions.some((x) => x.id === v) ? v : (m.versions[0]?.id ?? null)))
+        setColorId((c) => (m.colors.some((x) => x.id === c) ? c : (m.colors[0]?.id ?? null)))
         setAccessoryIds((ids) => new Set([...ids].filter((id) => m.accessories.some((a) => a.id === id))))
       })
       .catch((e) => {
@@ -82,12 +112,47 @@ export function ConfiguratorPage() {
     })
   }
 
-  if (current?.error) {
+  function changeModel(newSlug: string) {
+    if (editId === null) navigate(`/configurador/${newSlug}`, { replace: true })
+    else setEditSlug(newSlug)
+  }
+
+  const defaultName = model && version ? `${model.name} ${version.name}` : ''
+  const effectiveName = name ?? defaultName
+
+  // Guardar: POST (nova) ou PUT (edição). O servidor valida e volta a calcular o preço.
+  async function handleSave(e: FormEvent) {
+    e.preventDefault()
+    if (!version || !color) return
+    if (!effectiveName.trim()) return setSaveError('Dê um nome à configuração.')
+
+    const input: ConfigurationInput = {
+      name: effectiveName.trim(),
+      versionId: version.id,
+      colorId: color.id,
+      accessoryIds: [...accessoryIds],
+    }
+    setSaving(true)
+    setSaveError(null)
+    try {
+      const saved =
+        editId === null
+          ? await api.post<Configuration>('/configurations', input)
+          : await api.put<Configuration>(`/configurations/${editId}`, input)
+      navigate(`/minhas-motas/${saved.id}`, { state: { saved: editId === null ? 'created' : 'updated' } })
+    } catch (err) {
+      setSaveError(errorMessage(err))
+      setSaving(false)
+    }
+  }
+
+  const loadError = invalidId ? 'Configuração não encontrada' : (editError ?? current?.error)
+  if (loadError) {
     return (
       <div className="space-y-4">
-        <ErrorAlert>{current.error}</ErrorAlert>
-        <Link to="/" className={btn.secondary}>
-          Voltar aos modelos
+        <ErrorAlert>{loadError}</ErrorAlert>
+        <Link to={editId === null ? '/' : '/minhas-motas'} className={btn.secondary}>
+          Voltar
         </Link>
       </div>
     )
@@ -95,10 +160,11 @@ export function ConfiguratorPage() {
   if (!model) return <Spinner />
 
   return (
-    <div className="grid gap-8 pb-24 lg:grid-cols-[1fr_360px] lg:pb-0">
+    <form onSubmit={handleSave} className="grid gap-8 pb-24 lg:grid-cols-[1fr_360px] lg:pb-0">
       <div className="space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
+            <p className="text-sm text-zinc-500">{editId === null ? 'Nova configuração' : 'Editar configuração'}</p>
             <p className="text-sm font-semibold tracking-wide text-red-700 uppercase">{model.category}</p>
             <h1 className="text-3xl font-bold tracking-tight">{model.name}</h1>
             <p className="max-w-xl text-sm text-zinc-600">{model.description}</p>
@@ -107,7 +173,7 @@ export function ConfiguratorPage() {
             <span className="mb-1 block font-medium text-zinc-700">Modelo</span>
             <select
               value={model.slug}
-              onChange={(e) => navigate(`/configurador/${e.target.value}`, { replace: true })}
+              onChange={(e) => changeModel(e.target.value)}
               className="rounded-lg border border-zinc-300 bg-white px-3 py-2 shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 focus:outline-none"
             >
               {(models.length ? models : [model]).map((m) => (
@@ -234,7 +300,28 @@ export function ConfiguratorPage() {
             <span className="font-semibold">Preço total</span>
             <span className="text-2xl font-bold">{formatPrice(price.total)}</span>
           </div>
-          <p className="rounded-lg bg-zinc-50 p-3 text-xs text-zinc-500">Guardar a configuração fica disponível na próxima fase.</p>
+
+          <div className="space-y-1">
+            <label htmlFor="config-name" className="block text-sm font-medium text-zinc-800">
+              Nome da configuração
+            </label>
+            <input
+              id="config-name"
+              value={effectiveName}
+              maxLength={100}
+              onChange={(e) => setName(e.target.value)}
+              className="block w-full rounded-lg border border-zinc-300 px-3 py-2 shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 focus:outline-none"
+            />
+          </div>
+
+          {saveError && <ErrorAlert>{saveError}</ErrorAlert>}
+
+          <button type="submit" className={`${btn.primary} w-full`} disabled={saving || !version || !color}>
+            {saving ? 'A guardar…' : editId === null ? 'Guardar configuração' : 'Guardar alterações'}
+          </button>
+          <Link to={editId === null ? '/' : `/minhas-motas/${editId}`} className={`${btn.secondary} w-full`}>
+            Cancelar
+          </Link>
         </div>
       </aside>
 
@@ -248,6 +335,6 @@ export function ConfiguratorPage() {
           Ver resumo
         </a>
       </div>
-    </div>
+    </form>
   )
 }

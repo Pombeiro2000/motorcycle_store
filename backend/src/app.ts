@@ -5,6 +5,7 @@ import helmet from 'helmet'
 import { env } from './lib/env.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { authRouter } from './routes/auth.js'
+import { configurationsRouter } from './routes/configurations.js'
 import { healthRouter } from './routes/health.js'
 import { modelsRouter } from './routes/models.js'
 
@@ -19,6 +20,7 @@ app.use(cookieParser()) // lê os cookies para req.cookies
 app.use('/api/health', healthRouter)
 app.use('/api/auth', authRouter)
 app.use('/api/models', modelsRouter) // catálogo público
+app.use('/api/configurations', configurationsRouter) // exige sessão
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Rota não encontrada' })

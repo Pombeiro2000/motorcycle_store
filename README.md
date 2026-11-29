@@ -3,7 +3,7 @@
 Site de configuração de motas (projeto académico). O utilizador cria conta, configura a mota (modelo, versão, cor e
 acessórios) com o preço total em tempo real, e guarda as configurações na sua conta. Não há compras nem pagamentos.
 
-**Estado atual: fase 2** (autenticação + catálogo + configurador com preço em tempo real). Guardar configurações e "As minhas motas" são a fase 3.
+**Estado atual: fase 3** (autenticação, catálogo, configurador com preço em tempo real, guardar configurações e "As minhas motas").
 
 ## Stack
 
@@ -27,8 +27,8 @@ acessórios) com o preço total em tempo real, e guarda as configurações na su
 │   ├── src/
 │   │   ├── server.ts          # arranca o servidor
 │   │   ├── app.ts             # configuração do Express (CORS, JSON, cookies, rotas)
-│   │   ├── routes/            # auth.ts, models.ts (catálogo), health.ts
-│   │   ├── services/          # catalog.ts: consultas ao catálogo
+│   │   ├── routes/            # auth.ts, models.ts (catálogo), configurations.ts, health.ts
+│   │   ├── services/          # catalog.ts, configurations.ts, pricing.ts (validação + preço)
 │   │   ├── schemas/           # validação Zod dos pedidos
 │   │   ├── middleware/        # requireAuth (verifica o JWT), errorHandler
 │   │   └── lib/               # env, prisma, auth (JWT + bcrypt), HttpError
@@ -36,7 +36,7 @@ acessórios) com o preço total em tempo real, e guarda as configurações na su
 ├── frontend/
 │   └── src/
 │       ├── main.tsx / App.tsx # arranque e rotas
-│       ├── pages/             # CatalogPage, ConfiguratorPage, LoginPage, RegisterPage, MyBikesPage
+│       ├── pages/             # Catalog, Configurator, MyBikes, ConfigurationDetail, Login, Register
 │       ├── components/        # Layout (navbar), ProtectedRoute, MotorcycleIllustration, ui
 │       ├── context/           # AuthContext: quem está autenticado
 │       ├── services/          # api.ts (chamadas ao backend), pricing.ts (cálculo do preço)
@@ -120,6 +120,14 @@ docker compose up -d --build --renew-anon-volumes <backend|frontend>
 | GET | `/api/models/:slug/versions` | — | Só as versões |
 | GET | `/api/models/:slug/colors` | — | Só as cores |
 | GET | `/api/models/:slug/accessories` | — | Só os acessórios compatíveis |
+| GET | `/api/configurations` | ✔ | Configurações do utilizador |
+| GET | `/api/configurations/:id` | ✔ | Detalhe de uma configuração |
+| POST | `/api/configurations` | ✔ | `{ name, versionId, colorId, accessoryIds[] }` → 201 |
+| PUT | `/api/configurations/:id` | ✔ | Mesmo body do POST |
+| DELETE | `/api/configurations/:id` | ✔ | Apagar → 204 |
+
+O preço total é **sempre calculado pelo servidor** ao guardar. O servidor valida também que a cor e os
+acessórios pertencem ao modelo. Configurações de outros utilizadores devolvem **404**.
 
 Preços sempre em **cêntimos** (ex.: `749000` = 7 490,00 €).
 

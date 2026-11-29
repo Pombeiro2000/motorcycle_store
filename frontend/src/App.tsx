@@ -4,6 +4,7 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import { btn } from './components/styles'
 import { AuthProvider } from './context/AuthContext'
 import { CatalogPage } from './pages/CatalogPage'
+import { ConfigurationDetailPage } from './pages/ConfigurationDetailPage'
 import { ConfiguratorPage } from './pages/ConfiguratorPage'
 import { LoginPage } from './pages/LoginPage'
 import { MyBikesPage } from './pages/MyBikesPage'
@@ -34,8 +35,11 @@ export default function App() {
 
             {/* Só para utilizadores autenticados */}
             <Route element={<ProtectedRoute />}>
-              <Route path="configurador/:slug" element={<ConfiguratorPage />} />
+              {/* key diferente: ao passar de "nova" para "editar" a página começa do zero */}
+              <Route path="configurador/:slug" element={<ConfiguratorPage key="new" />} />
               <Route path="minhas-motas" element={<MyBikesPage />} />
+              <Route path="minhas-motas/:id" element={<ConfigurationDetailPage />} />
+              <Route path="minhas-motas/:id/editar" element={<ConfiguratorPage key="edit" />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />

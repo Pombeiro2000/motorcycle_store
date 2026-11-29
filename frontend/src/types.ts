@@ -32,3 +32,24 @@ export type ModelDetail = Omit<ModelSummary, 'startingPrice' | 'colorSwatches'> 
   colors: Color[]
   accessories: Accessory[]
 }
+
+/** GET /api/configurations e /api/configurations/:id */
+export type Configuration = {
+  id: number
+  name: string
+  totalPrice: number
+  createdAt: string
+  updatedAt: string
+  model: { id: number; name: string; slug: string; category: string }
+  version: Omit<Version, 'description'>
+  color: Color
+  accessories: Omit<Accessory, 'description'>[]
+}
+
+/** Body de POST /api/configurations e PUT /api/configurations/:id */
+export type ConfigurationInput = {
+  name: string
+  versionId: number
+  colorId: number
+  accessoryIds: number[]
+}
