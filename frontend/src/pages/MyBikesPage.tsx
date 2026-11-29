@@ -20,11 +20,12 @@ const sorters: Record<SortKey, (a: Configuration, b: Configuration) => number> =
 export function MyBikesPage() {
   const [items, setItems] = useState<Configuration[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [sort, setSort] = useState<SortKey>('recent')
 
   useEffect(() => {
     api.get<Configuration[]>('/configurations').then(setItems).catch((e) => setError(errorMessage(e)))
-  }, [])
+  }, [attempt])
 
   const sorted = useMemo(() => (items ? [...items].sort(sorters[sort]) : null), [items, sort])
 
@@ -70,7 +71,20 @@ export function MyBikesPage() {
         </div>
       </div>
 
-      {error && <ErrorAlert>{error}</ErrorAlert>}
+      {error && (
+        <ErrorAlert
+          onRetry={
+            items
+              ? undefined // erro ao apagar: a lista já está carregada, basta tentar de novo no botão
+              : () => {
+                  setError(null)
+                  setAttempt((a) => a + 1)
+                }
+          }
+        >
+          {error}
+        </ErrorAlert>
+      )}
       {!items && !error && <Spinner />}
 
       {sorted && sorted.length === 0 && (
@@ -87,7 +101,7 @@ export function MyBikesPage() {
         <ul className="space-y-4">
           {sorted.map((c) => (
             <li key={c.id} className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
-              <Link to={`/minhas-motas/${c.id}`} className="shrink-0 rounded-lg bg-zinc-100 p-2 text-zinc-900 sm:w-44" tabIndex={-1} aria-hidden>
+              <Link to={`/minhas-motas/${c.id}`} className="mx-auto w-48 shrink-0 rounded-lg bg-zinc-100 p-2 text-zinc-900 sm:mx-0 sm:w-44" tabIndex={-1} aria-hidden>
                 <MotorcycleIllustration color={c.color.hexCode} category={c.model.category} />
               </Link>
               <div className="min-w-0 flex-1 space-y-1">

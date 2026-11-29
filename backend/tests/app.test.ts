@@ -63,3 +63,25 @@ describe('API', () => {
     expect(res.headers['set-cookie']?.[0]).toMatch(/^token=;/)
   })
 })
+
+describe('tratamento de erros', () => {
+  it('JSON mal formado devolve 400', async () => {
+    const res = await request(app).post('/api/auth/login').set('Content-Type', 'application/json').send('{mau')
+    expect(res.status).toBe(400)
+    expect(res.body.error).toBe('JSON inválido')
+  })
+
+  it('body demasiado grande devolve 413', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'a@b.pt', password: 'x'.repeat(200_000) })
+    expect(res.status).toBe(413)
+  })
+
+  it('base de dados indisponível devolve 503 (sem detalhes internos)', async () => {
+    // DATABASE_URL de teste aponta para uma porta sem Postgres
+    const res = await request(app).get('/api/models')
+    expect(res.status).toBe(503)
+    expect(res.body.error).toMatch(/indisponível/)
+  })
+})

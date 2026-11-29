@@ -3,7 +3,8 @@
 Site de configuração de motas (projeto académico). O utilizador cria conta, configura a mota (modelo, versão, cor e
 acessórios) com o preço total em tempo real, e guarda as configurações na sua conta. Não há compras nem pagamentos.
 
-**Estado atual: fase 3** (autenticação, catálogo, configurador com preço em tempo real, guardar configurações e "As minhas motas").
+**Estado atual: fase 4** (projeto completo: autenticação, catálogo, configurador com preço em tempo real, "As minhas motas",
+tratamento de erros, testes e deploy). Para pôr em produção, ver **[DEPLOY.md](DEPLOY.md)**.
 
 ## Stack
 
@@ -32,7 +33,7 @@ acessórios) com o preço total em tempo real, e guarda as configurações na su
 │   │   ├── schemas/           # validação Zod dos pedidos
 │   │   ├── middleware/        # requireAuth (verifica o JWT), errorHandler
 │   │   └── lib/               # env, prisma, auth (JWT + bcrypt), HttpError
-│   └── tests/                 # testes da API (Vitest + Supertest)
+│   └── tests/                 # unitários (sem BD) e integration/ (PostgreSQL real)
 ├── frontend/
 │   └── src/
 │       ├── main.tsx / App.tsx # arranque e rotas
@@ -40,8 +41,10 @@ acessórios) com o preço total em tempo real, e guarda as configurações na su
 │       ├── components/        # Layout (navbar), ProtectedRoute, MotorcycleIllustration, ui
 │       ├── context/           # AuthContext: quem está autenticado
 │       ├── services/          # api.ts (chamadas ao backend), pricing.ts (cálculo do preço)
+│       ├── test/              # utilitários e dados dos testes
 │       └── utils/             # format.ts (preços e datas em pt-PT)
-├── docker-compose.yml         # db + backend + frontend
+├── docker-compose.yml         # desenvolvimento: db + backend + frontend (hot reload)
+├── docker-compose.prod.yml    # produção: nginx + backend compilado + db (ver DEPLOY.md)
 └── .github/workflows/ci.yml
 ```
 
@@ -98,13 +101,33 @@ docker compose logs -f backend           # ver logs da API
 docker compose down                      # parar
 docker compose down -v                   # parar e APAGAR a base de dados
 
-docker compose exec backend npm test                              # testes da API
 docker compose exec backend npm run db:migrate -- --name <nome>   # nova migração após alterar schema.prisma
 docker compose exec -e SEED_RESET=true backend npm run db:seed    # recriar dados de exemplo (apaga configurações)
 
 # Após adicionar dependências npm, reconstruir o contentor:
 docker compose up -d --build --renew-anon-volumes <backend|frontend>
 ```
+
+## Testes
+
+| Onde | Comando | O que testa |
+|---|---|---|
+| backend | `npm test` | Regras de preço, validação, autenticação, erros (sem base de dados) |
+| backend | `npm run test:integration` | Fluxo completo da API contra um **PostgreSQL real** |
+| frontend | `npm test` | Componentes e páginas (React Testing Library): preço em tempo real, guardar, editar, login, rotas protegidas |
+
+Os testes de integração **apagam a base de dados** indicada em `TEST_DATABASE_URL`. Usar sempre uma base só para testes:
+
+```bash
+docker compose exec db psql -U app -d app -c 'create database motoconfig_test'
+cd backend
+export TEST_DATABASE_URL="postgresql://app:app@localhost:5433/motoconfig_test?schema=public"
+DATABASE_URL=$TEST_DATABASE_URL npx prisma migrate deploy
+npm run test:integration
+```
+
+O CI (GitHub Actions) corre tudo em cada Pull Request: lint, testes unitários e de integração (com um Postgres
+temporário), build e build das imagens Docker de produção.
 
 ## API
 
@@ -132,7 +155,8 @@ acessórios pertencem ao modelo. Configurações de outros utilizadores devolvem
 Preços sempre em **cêntimos** (ex.: `749000` = 7 490,00 €).
 
 Erros em JSON: `{ "error": "mensagem" }`. Com validação falhada (400) há também
-`details: [{ field, message }]`. Outros códigos: `401` sem sessão ou credenciais erradas, `409` email já registado.
+`details: [{ field, message }]`. Outros códigos: `401` sem sessão ou credenciais erradas, `404` não encontrado, `409` email já registado,
+`413` pedido demasiado grande, `429` demasiadas tentativas de login, `503` base de dados indisponível.
 
 ## Variáveis de ambiente (backend)
 
@@ -145,6 +169,9 @@ Ver `backend/.env.example`.
 | `JWT_EXPIRES_HOURS` | `24` | Validade da sessão |
 | `COOKIE_SECURE` | `true` só em produção | Cookie apenas por HTTPS |
 | `CORS_ORIGIN` | `http://localhost:5173` | Origem do frontend |
+| `AUTH_RATE_LIMIT` | `20` | Máximo de logins/registos por IP a cada 15 min (depois: 429) |
+| `TRUST_PROXY` | `0` | Número de proxies à frente da API (`1` atrás do nginx em produção) |
+| `SEED_DEMO_USER` | `true` (dev) / `false` (prod) | Criar a conta demo@motas.pt no seed |
 
 ## Fluxo de trabalho Git
 

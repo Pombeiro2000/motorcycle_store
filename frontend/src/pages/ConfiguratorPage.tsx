@@ -28,6 +28,7 @@ export function ConfiguratorPage() {
   const slug = params.slug ?? editSlug
   const [loaded, setLoaded] = useState<{ slug: string; model: ModelDetail | null; error: string | null } | null>(null)
   const [editError, setEditError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0) // incrementar = voltar a carregar
 
   const [versionId, setVersionId] = useState<number | null>(null)
   const [colorId, setColorId] = useState<number | null>(null)
@@ -55,7 +56,7 @@ export function ConfiguratorPage() {
         setEditSlug(c.model.slug) // dispara o carregamento do modelo (efeito seguinte)
       })
       .catch((e) => setEditError(e instanceof ApiError && e.status === 404 ? 'Configuração não encontrada' : errorMessage(e)))
-  }, [editId, invalidId])
+  }, [editId, invalidId, attempt])
 
   // Carregar o modelo (com versões, cores e acessórios) sempre que o slug muda
   useEffect(() => {
@@ -80,7 +81,7 @@ export function ConfiguratorPage() {
     return () => {
       cancelled = true
     }
-  }, [slug])
+  }, [slug, attempt])
 
   // Só usamos o resultado se corresponder ao slug atual (enquanto o novo carrega, mostra o spinner)
   const current = loaded?.slug === slug ? loaded : null
@@ -150,7 +151,19 @@ export function ConfiguratorPage() {
   if (loadError) {
     return (
       <div className="space-y-4">
-        <ErrorAlert>{loadError}</ErrorAlert>
+        <ErrorAlert
+          onRetry={
+            loadError.includes('não encontrad')
+              ? undefined
+              : () => {
+                  setEditError(null)
+                  setLoaded(null)
+                  setAttempt((a) => a + 1)
+                }
+          }
+        >
+          {loadError}
+        </ErrorAlert>
         <Link to={editId === null ? '/' : '/minhas-motas'} className={btn.secondary}>
           Voltar
         </Link>
@@ -190,7 +203,7 @@ export function ConfiguratorPage() {
             color={color?.hexCode ?? '#888'}
             category={model.category}
             title={`${model.name}${color ? ` em ${color.name}` : ''}`}
-            className="mx-auto w-full max-w-xl"
+            className="mx-auto w-full max-w-lg"
           />
         </div>
 
@@ -327,9 +340,13 @@ export function ConfiguratorPage() {
 
       {/* Barra fixa com o total em ecrãs pequenos */}
       <div className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-3 border-t border-zinc-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
-        <div>
-          <p className="text-xs text-zinc-500">Preço total</p>
-          <p className="text-lg font-bold">{formatPrice(price.total)}</p>
+        <div className="flex items-center gap-3">
+          {/* miniatura: em telemóvel a ilustração grande sai do ecrã quando se escolhem cores e acessórios */}
+          <MotorcycleIllustration color={color?.hexCode ?? '#888'} category={model.category} className="w-16 shrink-0" />
+          <div>
+            <p className="text-xs text-zinc-500">Preço total</p>
+            <p className="text-lg font-bold">{formatPrice(price.total)}</p>
+          </div>
         </div>
         <a href="#resumo" className={btn.primary}>
           Ver resumo

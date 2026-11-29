@@ -12,10 +12,11 @@ export function CatalogPage() {
   const { user } = useAuth()
   const [models, setModels] = useState<ModelSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0) // incrementar = voltar a pedir
 
   useEffect(() => {
     api.get<ModelSummary[]>('/models').then(setModels).catch((e) => setError(errorMessage(e)))
-  }, [])
+  }, [attempt])
 
   return (
     <div className="space-y-8">
@@ -33,7 +34,16 @@ export function CatalogPage() {
         )}
       </section>
 
-      {error && <ErrorAlert>{error}</ErrorAlert>}
+      {error && (
+        <ErrorAlert
+          onRetry={() => {
+            setError(null)
+            setAttempt((a) => a + 1)
+          }}
+        >
+          {error}
+        </ErrorAlert>
+      )}
       {!models && !error && <Spinner />}
 
       {models && models.length === 0 && <p className="text-zinc-600">Ainda não há modelos no catálogo.</p>}

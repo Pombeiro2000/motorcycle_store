@@ -21,6 +21,8 @@ export function ConfigurationDetailPage() {
   const error = current?.error ?? null
   const setError = (message: string) => setLoaded({ id: id!, config, error: message })
 
+  const [attempt, setAttempt] = useState(0)
+
   useEffect(() => {
     if (!id) return
     api
@@ -33,7 +35,7 @@ export function ConfigurationDetailPage() {
           error: e instanceof ApiError && e.status === 404 ? 'Configuração não encontrada' : errorMessage(e),
         }),
       )
-  }, [id])
+  }, [id, attempt])
 
   async function handleDelete() {
     try {
@@ -44,10 +46,22 @@ export function ConfigurationDetailPage() {
     }
   }
 
+  const notFound = error === 'Configuração não encontrada'
   if (error && !config) {
     return (
       <div className="space-y-4">
-        <ErrorAlert>{error}</ErrorAlert>
+        <ErrorAlert
+          onRetry={
+            notFound
+              ? undefined
+              : () => {
+                  setLoaded(null)
+                  setAttempt((a) => a + 1)
+                }
+          }
+        >
+          {error}
+        </ErrorAlert>
         <Link to="/minhas-motas" className={btn.secondary}>
           Voltar a As minhas motas
         </Link>

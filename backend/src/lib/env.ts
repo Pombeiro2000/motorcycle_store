@@ -12,6 +12,10 @@ const schema = z
     JWT_SECRET: z.string().min(1).optional(),
     // Validade do token e do cookie, em horas
     JWT_EXPIRES_HOURS: z.coerce.number().int().positive().default(24),
+    // Máximo de pedidos de login/registo por IP a cada 15 minutos
+    AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(20),
+    // Número de proxies à frente da API (nginx = 1). Necessário para o IP real e cookies Secure.
+    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
     // Por omissão o cookie só é "Secure" em produção (HTTPS)
     COOKIE_SECURE: z
       .enum(['true', 'false'])

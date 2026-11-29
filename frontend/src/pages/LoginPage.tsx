@@ -6,7 +6,7 @@ import { useAuth } from '../context/auth'
 import { errorMessage } from '../services/api'
 
 export function LoginPage() {
-  const { user, login } = useAuth()
+  const { user, login, sessionExpired } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from ?? '/minhas-motas'
@@ -35,7 +35,13 @@ export function LoginPage() {
     <div className="mx-auto max-w-sm space-y-6">
       <div className="space-y-1 text-center">
         <h1 className="text-2xl font-bold">Iniciar sessão</h1>
-        {location.state?.from && <p className="text-sm text-zinc-600">Inicie sessão para continuar.</p>}
+        {sessionExpired ? (
+          <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            A sua sessão expirou. Inicie sessão novamente.
+          </p>
+        ) : (
+          location.state?.from && <p className="text-sm text-zinc-600">Inicie sessão para continuar.</p>
+        )}
       </div>
       <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm" noValidate>
         {error && <ErrorAlert>{error}</ErrorAlert>}

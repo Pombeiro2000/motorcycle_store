@@ -136,6 +136,9 @@ const models: SeedModel[] = [
   },
 ]
 
+// Por omissão: conta demo em desenvolvimento, sem conta demo em produção
+const createDemoUser = (process.env.SEED_DEMO_USER ?? (process.env.NODE_ENV === 'production' ? 'false' : 'true')) === 'true'
+
 async function main() {
   const existing = await prisma.model.count()
   if (existing > 0 && process.env.SEED_RESET !== 'true') {
@@ -179,15 +182,20 @@ async function main() {
       })
     }
 
-    // Conta de demonstração (apenas para desenvolvimento)
-    await tx.user.upsert({
-      where: { email: 'demo@motas.pt' },
-      update: {},
-      create: { name: 'Utilizador Demo', email: 'demo@motas.pt', passwordHash: await bcrypt.hash('demo1234', 12) },
-    })
+    // Conta de demonstração. Em produção só é criada com SEED_DEMO_USER=true.
+    if (createDemoUser) {
+      await tx.user.upsert({
+        where: { email: 'demo@motas.pt' },
+        update: {},
+        create: { name: 'Utilizador Demo', email: 'demo@motas.pt', passwordHash: await bcrypt.hash('demo1234', 12) },
+      })
+    }
   })
 
-  console.log(`Seed concluído: ${models.length} modelos, ${accessories.length} acessórios, conta demo@motas.pt / demo1234`)
+  console.log(
+    `Seed concluído: ${models.length} modelos, ${accessories.length} acessórios` +
+      (createDemoUser ? ', conta demo@motas.pt / demo1234' : ''),
+  )
 }
 
 main()
