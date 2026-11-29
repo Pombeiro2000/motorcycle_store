@@ -3,7 +3,7 @@
 Site de configuração de motas (projeto académico). O utilizador cria conta, configura a mota (modelo, versão, cor e
 acessórios) com o preço total em tempo real, e guarda as configurações na sua conta. Não há compras nem pagamentos.
 
-**Estado atual: fase 1** (estrutura base + autenticação). O configurador e "As minhas motas" são a fase 2.
+**Estado atual: fase 2** (autenticação + catálogo + configurador com preço em tempo real). Guardar configurações e "As minhas motas" são a fase 3.
 
 ## Stack
 
@@ -27,7 +27,8 @@ acessórios) com o preço total em tempo real, e guarda as configurações na su
 │   ├── src/
 │   │   ├── server.ts          # arranca o servidor
 │   │   ├── app.ts             # configuração do Express (CORS, JSON, cookies, rotas)
-│   │   ├── routes/            # auth.ts (register, login, logout, me), health.ts
+│   │   ├── routes/            # auth.ts, models.ts (catálogo), health.ts
+│   │   ├── services/          # catalog.ts: consultas ao catálogo
 │   │   ├── schemas/           # validação Zod dos pedidos
 │   │   ├── middleware/        # requireAuth (verifica o JWT), errorHandler
 │   │   └── lib/               # env, prisma, auth (JWT + bcrypt), HttpError
@@ -35,10 +36,11 @@ acessórios) com o preço total em tempo real, e guarda as configurações na su
 ├── frontend/
 │   └── src/
 │       ├── main.tsx / App.tsx # arranque e rotas
-│       ├── pages/             # HomePage, LoginPage, RegisterPage, MyBikesPage
-│       ├── components/        # Layout (navbar), ProtectedRoute, ui
+│       ├── pages/             # CatalogPage, ConfiguratorPage, LoginPage, RegisterPage, MyBikesPage
+│       ├── components/        # Layout (navbar), ProtectedRoute, MotorcycleIllustration, ui
 │       ├── context/           # AuthContext: quem está autenticado
-│       └── services/          # api.ts: chamadas ao backend
+│       ├── services/          # api.ts (chamadas ao backend), pricing.ts (cálculo do preço)
+│       └── utils/             # format.ts (preços e datas em pt-PT)
 ├── docker-compose.yml         # db + backend + frontend
 └── .github/workflows/ci.yml
 ```
@@ -104,7 +106,7 @@ docker compose exec -e SEED_RESET=true backend npm run db:seed    # recriar dado
 docker compose up -d --build --renew-anon-volumes <backend|frontend>
 ```
 
-## API (fase 1)
+## API
 
 | Método | Rota | Protegida | Descrição |
 |---|---|---|---|
@@ -113,6 +115,13 @@ docker compose up -d --build --renew-anon-volumes <backend|frontend>
 | POST | `/api/auth/login` | — | `{ email, password }` → 200 + cookie de sessão |
 | POST | `/api/auth/logout` | — | Apaga o cookie |
 | GET | `/api/auth/me` | ✔ | Utilizador autenticado |
+| GET | `/api/models` | — | Lista de motas, com o preço "desde" e as cores |
+| GET | `/api/models/:slug` | — | Mota completa: versões, cores e acessórios compatíveis (usada pelo configurador) |
+| GET | `/api/models/:slug/versions` | — | Só as versões |
+| GET | `/api/models/:slug/colors` | — | Só as cores |
+| GET | `/api/models/:slug/accessories` | — | Só os acessórios compatíveis |
+
+Preços sempre em **cêntimos** (ex.: `749000` = 7 490,00 €).
 
 Erros em JSON: `{ "error": "mensagem" }`. Com validação falhada (400) há também
 `details: [{ field, message }]`. Outros códigos: `401` sem sessão ou credenciais erradas, `409` email já registado.

@@ -19,7 +19,7 @@ export function Layout() {
   const links = (
     <>
       <NavLink to="/" end className={navLink} onClick={() => setMenuOpen(false)}>
-        Início
+        Modelos
       </NavLink>
       {user && (
         <NavLink to="/minhas-motas" className={navLink} onClick={() => setMenuOpen(false)}>

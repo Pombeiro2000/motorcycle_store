@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { MotorcycleIllustration } from '../components/MotorcycleIllustration'
+import { ErrorAlert, Spinner } from '../components/ui'
+import { btn } from '../components/styles'
+import { useAuth } from '../context/auth'
+import { api, errorMessage } from '../services/api'
+import { formatPrice } from '../utils/format'
+import type { ModelSummary } from '../types'
+
+export function CatalogPage() {
+  const { user } = useAuth()
+  const [models, setModels] = useState<ModelSummary[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    api.get<ModelSummary[]>('/models').then(setModels).catch((e) => setError(errorMessage(e)))
+  }, [])
+
+  return (
+    <div className="space-y-8">
+      <section className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight">Configure a sua mota</h1>
+        <p className="max-w-2xl text-zinc-600">
+          Escolha um modelo e personalize a versão, a cor e os acessórios. O preço total é atualizado a cada escolha, e
+          pode guardar as suas configurações para comparar mais tarde.
+        </p>
+        {!user && (
+          <p className="text-sm text-zinc-500">
+            Para configurar e guardar, <Link to="/login" className="font-medium text-red-700 underline">inicie sessão</Link> ou{' '}
+            <Link to="/registo" className="font-medium text-red-700 underline">crie uma conta</Link>.
+          </p>
+        )}
+      </section>
+
+      {error && <ErrorAlert>{error}</ErrorAlert>}
+      {!models && !error && <Spinner />}
+
+      {models && models.length === 0 && <p className="text-zinc-600">Ainda não há modelos no catálogo.</p>}
+
+      {models && (
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {models.map((m) => (
+            <li key={m.id} className="flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+              <div className="bg-gradient-to-b from-zinc-100 to-white px-6 pt-6 text-zinc-900">
+                <MotorcycleIllustration color={m.colorSwatches[0] ?? '#888'} category={m.category} title={m.name} />
+              </div>
+              <div className="flex flex-1 flex-col gap-3 p-5">
+                <div>
+                  <p className="text-xs font-semibold tracking-wide text-red-700 uppercase">{m.category}</p>
+                  <h2 className="text-xl font-bold">{m.name}</h2>
+                </div>
+                <p className="flex-1 text-sm text-zinc-600">{m.description}</p>
+                <div className="flex items-center gap-1.5" aria-label="Cores disponíveis">
+                  {m.colorSwatches.map((hex) => (
+                    <span key={hex} className="size-4 rounded-full border border-zinc-300" style={{ backgroundColor: hex }} />
+                  ))}
+                </div>
+                <div className="flex items-end justify-between gap-2">
+                  <p className="text-sm text-zinc-500">
+                    desde{' '}
+                    <span className="block text-lg font-bold text-zinc-900">
+                      {m.startingPrice !== null ? formatPrice(m.startingPrice) : '—'}
+                    </span>
+                  </p>
+                  <Link to={`/configurador/${m.slug}`} className={btn.primary}>
+                    Configurar
+                  </Link>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

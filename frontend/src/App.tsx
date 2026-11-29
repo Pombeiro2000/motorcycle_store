@@ -3,7 +3,8 @@ import { Layout } from './components/Layout'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { btn } from './components/styles'
 import { AuthProvider } from './context/AuthContext'
-import { HomePage } from './pages/HomePage'
+import { CatalogPage } from './pages/CatalogPage'
+import { ConfiguratorPage } from './pages/ConfiguratorPage'
 import { LoginPage } from './pages/LoginPage'
 import { MyBikesPage } from './pages/MyBikesPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -27,12 +28,13 @@ export default function App() {
           {/* Todas as páginas partilham o Layout (barra de navegação + rodapé) */}
           <Route element={<Layout />}>
             {/* Públicas */}
-            <Route index element={<HomePage />} />
+            <Route index element={<CatalogPage />} />
             <Route path="login" element={<LoginPage />} />
             <Route path="registo" element={<RegisterPage />} />
 
             {/* Só para utilizadores autenticados */}
             <Route element={<ProtectedRoute />}>
+              <Route path="configurador/:slug" element={<ConfiguratorPage />} />
               <Route path="minhas-motas" element={<MyBikesPage />} />
             </Route>
 
