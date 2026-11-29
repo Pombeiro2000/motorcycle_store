@@ -8,7 +8,7 @@ Esqueleto do projeto: frontend React + backend Express + PostgreSQL, tudo em Doc
 |---|---|
 | Frontend | React 19 + TypeScript + Vite + Tailwind CSS |
 | Backend | Node.js 20 + Express 5 + TypeScript + Zod |
-| Base de dados | PostgreSQL 17 + Prisma ORM 7 |
+| Base de dados | PostgreSQL 17 |
 | Infra | Docker + Docker Compose, GitHub Actions (CI) |
 
 ## Estrutura
@@ -16,11 +16,10 @@ Esqueleto do projeto: frontend React + backend Express + PostgreSQL, tudo em Doc
 ```
 .
 ├── backend/               # API Express
-│   ├── prisma/            # schema.prisma, migrações e seed
 │   └── src/
 │       ├── routes/        # um router por recurso (/api/...)
 │       ├── middleware/
-│       └── lib/           # env, cliente Prisma
+│       └── lib/           # env
 ├── frontend/              # React (página simples com a tabela de items)
 │   └── src/
 │       └── lib/           # cliente da API
@@ -36,12 +35,6 @@ Requisitos: Docker Desktop (ou Docker Engine + Compose).
 git clone https://github.com/Pombeiro2000/motorcycle_store.git
 cd motorcycle_store
 docker compose up --build
-```
-
-Na primeira vez, popular a base de dados com dados de exemplo:
-
-```bash
-docker compose exec backend npm run db:seed
 ```
 
 | Serviço | URL |
@@ -62,10 +55,6 @@ docker compose logs -f backend           # ver logs da API
 docker compose down                      # parar
 docker compose down -v                   # parar e APAGAR a base de dados
 
-# Base de dados (correr dentro do contentor do backend)
-docker compose exec backend npm run db:migrate -- --name <nome>   # nova migração após alterar schema.prisma
-docker compose exec backend npm run db:seed                       # dados de exemplo
-docker compose exec backend npx prisma studio --port 5555 --browser none   # (expor a porta se necessário)
 
 # Após adicionar dependências npm, reconstruir o contentor:
 docker compose up -d --build --renew-anon-volumes <backend|frontend>
@@ -76,7 +65,7 @@ docker compose up -d --build --renew-anon-volumes <backend|frontend>
 Com o Postgres a correr (`docker compose up -d db`):
 
 ```bash
-cd backend && cp .env.example .env && npm install && npm run db:deploy && npm run dev
+cd backend && cp .env.example .env && npm install && npm run dev
 cd frontend && npm install && npm run dev
 ```
 
