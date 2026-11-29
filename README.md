@@ -1,36 +1,51 @@
-# motorcycle_store
+# motorcycle_store: MotoConfig
 
-Esqueleto do projeto: frontend React + backend Express + PostgreSQL, tudo em Docker.
+Site de configuração de motas (projeto académico). O utilizador cria conta, configura a mota (modelo, versão, cor e
+acessórios) com o preço total em tempo real, e guarda as configurações na sua conta. Não há compras nem pagamentos.
+
+**Estado atual: fase 1** (estrutura base + autenticação). O configurador e "As minhas motas" são a fase 2.
 
 ## Stack
 
 | Camada | Tecnologia |
 |---|---|
-| Frontend | React 19 + TypeScript + Vite + Tailwind CSS |
-| Backend | Node.js 20 + Express 5 + TypeScript + Zod |
+| Frontend | React 19 + TypeScript + Vite + React Router + Tailwind CSS |
+| Backend | Node.js 20 + Express 5 + TypeScript + Zod (validação) |
 | Base de dados | PostgreSQL 17 + Prisma ORM 7 |
+| Autenticação | JWT num cookie `httpOnly` + passwords com bcrypt |
 | Infra | Docker + Docker Compose, GitHub Actions (CI) |
 
 ## Estrutura
 
 ```
 .
-├── backend/               # API Express
-│   ├── prisma/            # schema.prisma, migrações e seed
+├── backend/
+│   ├── prisma/
+│   │   ├── schema.prisma      # todas as tabelas
+│   │   ├── migrations/        # SQL gerado a partir do schema
+│   │   └── seed.ts            # 5 motas de exemplo + conta demo
+│   ├── src/
+│   │   ├── server.ts          # arranca o servidor
+│   │   ├── app.ts             # configuração do Express (CORS, JSON, cookies, rotas)
+│   │   ├── routes/            # auth.ts (register, login, logout, me), health.ts
+│   │   ├── schemas/           # validação Zod dos pedidos
+│   │   ├── middleware/        # requireAuth (verifica o JWT), errorHandler
+│   │   └── lib/               # env, prisma, auth (JWT + bcrypt), HttpError
+│   └── tests/                 # testes da API (Vitest + Supertest)
+├── frontend/
 │   └── src/
-│       ├── routes/        # um router por recurso (/api/...)
-│       ├── middleware/
-│       └── lib/           # env, cliente Prisma
-├── frontend/              # React (página simples com a tabela de items)
-│   └── src/
-│       └── lib/           # cliente da API
-├── docker-compose.yml
+│       ├── main.tsx / App.tsx # arranque e rotas
+│       ├── pages/             # HomePage, LoginPage, RegisterPage, MyBikesPage
+│       ├── components/        # Layout (navbar), ProtectedRoute, ui
+│       ├── context/           # AuthContext: quem está autenticado
+│       └── services/          # api.ts: chamadas ao backend
+├── docker-compose.yml         # db + backend + frontend
 └── .github/workflows/ci.yml
 ```
 
-## Começar (com Docker — recomendado)
+## Correr o projeto localmente (com Docker, recomendado)
 
-Requisitos: Docker Desktop (ou Docker Engine + Compose).
+Requisitos: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (ou Docker Engine + Compose) e Git.
 
 ```bash
 git clone https://github.com/Pombeiro2000/motorcycle_store.git
@@ -38,21 +53,40 @@ cd motorcycle_store
 docker compose up --build
 ```
 
-Na primeira vez, popular a base de dados com dados de exemplo:
-
-```bash
-docker compose exec backend npm run db:seed
-```
+Ao arrancar, o backend aplica as migrações e preenche a base de dados com as motas de exemplo (só se estiver vazia).
 
 | Serviço | URL |
 |---|---|
-| Frontend | http://localhost:5173 |
+| Site | http://localhost:5173 |
 | API | http://localhost:4000/api/health |
 | PostgreSQL | `localhost:5433` (user `app`, password `app`, db `app`) |
 
+Conta de demonstração: **demo@motas.pt** / **demo1234**.
+
 O código está montado como volume: alterações em `frontend/` e `backend/` recarregam automaticamente.
 
-> A porta do Postgres no host é a **5433** para não chocar com um Postgres instalado localmente. Para mudar, copiar `.env.example` para `.env` e alterar `POSTGRES_PORT`.
+> **Erro `P3005` ao arrancar?** A base de dados local tem tabelas antigas criadas fora das migrações.
+> `docker compose down -v` apaga a base de dados local; no arranque seguinte é recriada do zero.
+
+## Correr sem Docker (opcional)
+
+Requer Node.js 20+. O Postgres pode continuar no Docker:
+
+```bash
+docker compose up -d db
+
+cd backend
+cp .env.example .env        # ajustar se necessário
+npm install
+npm run db:deploy           # aplica as migrações
+npm run db:seed             # motas de exemplo
+npm run dev                 # http://localhost:4000
+
+# noutro terminal
+cd frontend
+npm install
+npm run dev                 # http://localhost:5173
+```
 
 ## Comandos úteis
 
@@ -62,31 +96,38 @@ docker compose logs -f backend           # ver logs da API
 docker compose down                      # parar
 docker compose down -v                   # parar e APAGAR a base de dados
 
-# Base de dados (correr dentro do contentor do backend)
+docker compose exec backend npm test                              # testes da API
 docker compose exec backend npm run db:migrate -- --name <nome>   # nova migração após alterar schema.prisma
-docker compose exec backend npm run db:seed                       # dados de exemplo
-docker compose exec backend npx prisma studio --port 5555 --browser none   # (expor a porta se necessário)
+docker compose exec -e SEED_RESET=true backend npm run db:seed    # recriar dados de exemplo (apaga configurações)
 
 # Após adicionar dependências npm, reconstruir o contentor:
 docker compose up -d --build --renew-anon-volumes <backend|frontend>
 ```
 
-## Correr sem Docker (opcional)
+## API (fase 1)
 
-Com o Postgres a correr (`docker compose up -d db`):
+| Método | Rota | Protegida | Descrição |
+|---|---|---|---|
+| GET | `/api/health` | — | Estado da API e da base de dados |
+| POST | `/api/auth/register` | — | `{ name, email, password }` → 201 + cookie de sessão |
+| POST | `/api/auth/login` | — | `{ email, password }` → 200 + cookie de sessão |
+| POST | `/api/auth/logout` | — | Apaga o cookie |
+| GET | `/api/auth/me` | ✔ | Utilizador autenticado |
 
-```bash
-cd backend && cp .env.example .env && npm install && npm run db:deploy && npm run dev
-cd frontend && npm install && npm run dev
-```
+Erros em JSON: `{ "error": "mensagem" }`. Com validação falhada (400) há também
+`details: [{ field, message }]`. Outros códigos: `401` sem sessão ou credenciais erradas, `409` email já registado.
 
-## Endpoints atuais
+## Variáveis de ambiente (backend)
 
-| Método | Rota | Descrição |
+Ver `backend/.env.example`.
+
+| Variável | Omissão | Descrição |
 |---|---|---|
-| GET | `/api/health` | Estado da API e da base de dados |
-| GET | `/api/items` | Lista de items (tabela de exemplo) |
-| POST | `/api/items` | Criar item (`{ "name": "..." }`) |
+| `DATABASE_URL` | — | Ligação ao PostgreSQL |
+| `JWT_SECRET` | segredo de desenvolvimento | **Obrigatório em produção** (32+ caracteres) |
+| `JWT_EXPIRES_HOURS` | `24` | Validade da sessão |
+| `COOKIE_SECURE` | `true` só em produção | Cookie apenas por HTTPS |
+| `CORS_ORIGIN` | `http://localhost:5173` | Origem do frontend |
 
 ## Fluxo de trabalho Git
 

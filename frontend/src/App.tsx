@@ -1,40 +1,45 @@
-import { useEffect, useState } from 'react'
-import { apiGet } from './lib/api'
+import { BrowserRouter, Link, Route, Routes } from 'react-router'
+import { Layout } from './components/Layout'
+import { ProtectedRoute } from './components/ProtectedRoute'
+import { btn } from './components/styles'
+import { AuthProvider } from './context/AuthContext'
+import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
+import { MyBikesPage } from './pages/MyBikesPage'
+import { RegisterPage } from './pages/RegisterPage'
 
-type Item = { id: number; name: string; createdAt: string }
+function NotFoundPage() {
+  return (
+    <div className="space-y-4 py-16 text-center">
+      <h1 className="text-2xl font-bold">Página não encontrada</h1>
+      <Link to="/" className={btn.secondary}>
+        Ir para o início
+      </Link>
+    </div>
+  )
+}
 
 export default function App() {
-  const [items, setItems] = useState<Item[]>([])
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    apiGet<Item[]>('/items').then(setItems).catch((e: Error) => setError(e.message))
-  }, [])
-
   return (
-    <main className="mx-auto max-w-2xl p-8">
-      <h1 className="mb-4 text-2xl font-bold">Items</h1>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Todas as páginas partilham o Layout (barra de navegação + rodapé) */}
+          <Route element={<Layout />}>
+            {/* Públicas */}
+            <Route index element={<HomePage />} />
+            <Route path="login" element={<LoginPage />} />
+            <Route path="registo" element={<RegisterPage />} />
 
-      {error && <p className="text-red-600">{error}</p>}
+            {/* Só para utilizadores autenticados */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="minhas-motas" element={<MyBikesPage />} />
+            </Route>
 
-      <table className="w-full border-collapse border border-zinc-300 text-left">
-        <thead className="bg-zinc-100">
-          <tr>
-            <th className="border border-zinc-300 px-3 py-2">ID</th>
-            <th className="border border-zinc-300 px-3 py-2">Nome</th>
-            <th className="border border-zinc-300 px-3 py-2">Criado em</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.id}>
-              <td className="border border-zinc-300 px-3 py-2">{item.id}</td>
-              <td className="border border-zinc-300 px-3 py-2">{item.name}</td>
-              <td className="border border-zinc-300 px-3 py-2">{new Date(item.createdAt).toLocaleString('pt-PT')}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </main>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
