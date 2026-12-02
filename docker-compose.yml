@@ -26,6 +26,8 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@db:5432/${POSTGRES_DB:-app}?schema=public
       PORT: 4000
       CORS_ORIGIN: http://localhost:5173
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-dev-secret-change-me}
+      JWT_EXPIRES_HOURS: ${JWT_EXPIRES_HOURS:-24}
     ports:
       - "4000:4000"
     volumes:
