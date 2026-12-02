@@ -1,26 +1,22 @@
-import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express from 'express'
 import helmet from 'helmet'
 import { env } from './lib/env.js'
 import { errorHandler } from './middleware/errorHandler.js'
-import { authRouter } from './routes/auth.js'
 import { healthRouter } from './routes/health.js'
+import { itemsRouter } from './routes/items.js'
 
 export const app = express()
 
-app.disable('x-powered-by')
-app.use(helmet()) // cabeçalhos HTTP de segurança
-app.use(cors({ origin: env.CORS_ORIGIN, credentials: true })) // credentials: permite enviar o cookie
-app.use(express.json({ limit: '100kb' })) // lê o body JSON dos pedidos para req.body
-app.use(cookieParser()) // lê os cookies para req.cookies
+app.use(helmet())
+app.use(cors({ origin: env.CORS_ORIGIN }))
+app.use(express.json())
 
 app.use('/api/health', healthRouter)
-app.use('/api/auth', authRouter)
+app.use('/api/items', itemsRouter)
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Rota não encontrada' })
 })
 
-// Tem de ser o último: recebe todos os erros lançados nas rotas
 app.use(errorHandler)

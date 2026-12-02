@@ -10,8 +10,7 @@ COPY --chown=node:node prisma ./prisma
 FROM base AS dev
 RUN npm ci
 EXPOSE 4000
-# O seed só preenche o catálogo se estiver vazio
-CMD ["sh", "-c", "npx prisma generate && npx prisma migrate deploy && npm run db:seed && npm run dev"]
+CMD ["sh", "-c", "npx prisma generate && npx prisma migrate deploy && npm run dev"]
 
 # ---------- build ----------
 FROM base AS build
