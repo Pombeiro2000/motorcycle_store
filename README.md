@@ -72,6 +72,10 @@ O código está montado como volume: alterações em `frontend/` e `backend/` re
 
 > **Erro `P3005` ao arrancar?** A base de dados local tem tabelas antigas criadas fora das migrações.
 > `docker compose down -v` apaga a base de dados local; no arranque seguinte é recriada do zero.
+> Para guardar essas tabelas em vez de as apagar, mover cada uma para outro schema, por exemplo:
+> `docker compose exec db psql -U app -d app -c 'create schema backup; alter table public.<tabela> set schema backup'`
+>
+> **Erro `Cannot find package '...'`?** Os `node_modules` dos contentores estão desatualizados: ver "Comandos úteis".
 
 ## Correr sem Docker (opcional)
 
@@ -104,8 +108,11 @@ docker compose down -v                   # parar e APAGAR a base de dados
 docker compose exec backend npm run db:migrate -- --name <nome>   # nova migração após alterar schema.prisma
 docker compose exec -e SEED_RESET=true backend npm run db:seed    # recriar dados de exemplo (apaga configurações)
 
-# Após adicionar dependências npm, reconstruir o contentor:
-docker compose up -d --build --renew-anon-volumes <backend|frontend>
+# Após mudanças no package.json (ex.: depois de um git pull), reinstalar as dependências nos contentores.
+# Os node_modules vivem em volumes próprios; apagá-los NÃO mexe na base de dados.
+docker compose down
+docker volume rm motorcycle-store_backend-node-modules motorcycle-store_frontend-node-modules
+docker compose up --build
 ```
 
 ## Testes
