@@ -85,8 +85,18 @@ cd frontend && npm install && npm run dev
 | Método | Rota | Descrição |
 |---|---|---|
 | GET | `/api/health` | Estado da API e da base de dados |
-| GET | `/api/items` | Lista de items (tabela de exemplo) |
-| POST | `/api/items` | Criar item (`{ "name": "..." }`) |
+| POST | `/api/auth/register` · `/login` · `/logout` | Conta e sessão (JWT em cookie httpOnly) |
+| GET | `/api/auth/me` | Utilizador com sessão iniciada 🔒 |
+| GET | `/api/models` | Catálogo (público) |
+| GET | `/api/models/:slug` | Modelo com versões, cores e acessórios (público) |
+| POST | `/api/configurations/quote` | Calcula o preço de `{ versionId, colorId, accessoryIds }` sem guardar 🔒 |
+| GET | `/api/configurations` | Configurações guardadas do utilizador 🔒 |
+| GET | `/api/configurations/:id` | Detalhe de uma configuração 🔒 |
+| POST | `/api/configurations` | Guardar `{ name, versionId, colorId, accessoryIds }` 🔒 |
+| PUT | `/api/configurations/:id` | Atualizar (mesmo body) 🔒 |
+| DELETE | `/api/configurations/:id` | Apagar 🔒 |
+
+🔒 = exige sessão. Preços em cêntimos, sempre calculados no servidor.
 
 ## Fluxo de trabalho Git
 
