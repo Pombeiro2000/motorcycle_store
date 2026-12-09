@@ -164,7 +164,7 @@ export function ConfiguratorPage() {
         >
           {loadError}
         </ErrorAlert>
-        <Link to={editId === null ? '/' : '/minhas-motas'} className={btn.secondary}>
+        <Link to={editId === null ? '/modelos' : '/minhas-motas'} className={btn.secondary}>
           Voltar
         </Link>
       </div>
@@ -332,7 +332,7 @@ export function ConfiguratorPage() {
           <button type="submit" className={`${btn.primary} w-full`} disabled={saving || !version || !color}>
             {saving ? 'A guardar…' : editId === null ? 'Guardar configuração' : 'Guardar alterações'}
           </button>
-          <Link to={editId === null ? '/' : `/minhas-motas/${editId}`} className={`${btn.secondary} w-full`}>
+          <Link to={editId === null ? '/modelos' : `/minhas-motas/${editId}`} className={`${btn.secondary} w-full`}>
             Cancelar
           </Link>
         </div>
