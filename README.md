@@ -1,10 +1,34 @@
 # motorcycle_store: MotoConfig
 
-Site de configuração de motas (projeto académico). O utilizador cria conta, configura a mota (modelo, versão, cor e
-acessórios) com o preço total em tempo real, e guarda as configurações na sua conta. Não há compras nem pagamentos.
+Ferramenta web para **aprender a classificar motas com chaves dicotómicas** (projeto de Laboratórios de Informática),
+com um configurador de motas como complemento. Não há compras nem pagamentos.
 
-**Estado atual: fase 4** (projeto completo: autenticação, catálogo, configurador com preço em tempo real, "As minhas motas",
-tratamento de erros, testes e deploy). Para pôr em produção, ver **[DEPLOY.md](DEPLOY.md)**.
+## Classificador
+
+1. O utilizador inicia uma sessão com 10 objetos de um conjunto pré-definido (12 tipos de mota, 3 famílias).
+2. Vê a fotografia e responde a perguntas com duas alternativas até chegar a um tipo.
+3. O sistema mostra o tipo identificado e se está correto. A correção é sempre feita no servidor.
+4. No fim há um resumo; o **Perfil** mostra totais, % de acerto, gráfico, tabela por família e histórico.
+5. Os resultados exportam-se em **PDF, JSON ou CSV** (uma sessão ou todas).
+
+As regras estão em `backend/src/data/chave-motas.json`. Na página "Classificar" é possível carregar outro ficheiro JSON
+com o mesmo formato (cada pergunta tem exatamente 2 alternativas; `next` é outra pergunta ou o `id` de um objeto):
+
+```json
+{
+  "name": "Folhas",
+  "objects": [
+    { "id": "uni", "name": "Uninérvea", "family": "Folhas", "images": ["https://..."] },
+    { "id": "peni", "name": "Peninérvea", "family": "Folhas" }
+  ],
+  "root": {
+    "question": "Quantas nervuras tem?",
+    "options": [{ "label": "Uma só", "next": "uni" }, { "label": "Várias", "next": "peni" }]
+  }
+}
+```
+
+Fotografias: Wikimedia Commons, créditos em `frontend/public/motas/creditos.txt`.
 
 ## Stack
 
@@ -155,6 +179,13 @@ temporário), build e build das imagens Docker de produção.
 | POST | `/api/configurations` | ✔ | `{ name, versionId, colorId, accessoryIds[] }` → 201 |
 | PUT | `/api/configurations/:id` | ✔ | Mesmo body do POST |
 | DELETE | `/api/configurations/:id` | ✔ | Apagar → 204 |
+| GET | `/api/classification/key` | — | Chave dicotómica por omissão |
+| GET | `/api/classification/sessions` | ✔ | Sessões do utilizador |
+| POST | `/api/classification/sessions` | ✔ | `{ count?, key? }` → 201 |
+| GET | `/api/classification/sessions/:id` | ✔ | Sessão (não revela os objetos por responder) |
+| POST | `/api/classification/sessions/:id/observations/:position` | ✔ | `{ choices: [0, 1, ...] }`; cada objeto só se responde uma vez |
+| GET | `/api/classification/stats` | ✔ | Estatísticas e histórico |
+| GET | `/api/classification/export?format=pdf\|csv\|json&sessionId=` | ✔ | Descarregar resultados |
 
 O preço total é **sempre calculado pelo servidor** ao guardar. O servidor valida também que a cor e os
 acessórios pertencem ao modelo. Configurações de outros utilizadores devolvem **404**.

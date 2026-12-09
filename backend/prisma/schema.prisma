@@ -17,6 +17,7 @@ model User {
   createdAt      DateTime        @default(now()) @map("created_at")
   updatedAt      DateTime        @updatedAt @map("updated_at")
   configurations Configuration[]
+  sessions       ClassificationSession[]
 
   @@map("users")
 }
@@ -111,4 +112,35 @@ model ConfigurationAccessory {
 
   @@id([configurationId, accessoryId])
   @@map("configuration_accessories")
+}
+
+// Sessão de observação e classificação. A chave dicotómica usada fica guardada com a sessão.
+model ClassificationSession {
+  id           Int                         @id @default(autoincrement())
+  userId       Int                         @map("user_id")
+  key          Json
+  createdAt    DateTime                    @default(now()) @map("created_at")
+  finishedAt   DateTime?                   @map("finished_at")
+  user         User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  observations ClassificationObservation[]
+
+  @@index([userId])
+  @@map("classification_sessions")
+}
+
+// Um objeto a classificar. identifiedId fica vazio até o utilizador responder.
+model ClassificationObservation {
+  id           Int                   @id @default(autoincrement())
+  sessionId    Int                   @map("session_id")
+  position     Int
+  targetId     String                @map("target_id")
+  image        String?
+  identifiedId String?               @map("identified_id")
+  correct      Boolean?
+  steps        Json?
+  answeredAt   DateTime?             @map("answered_at")
+  session      ClassificationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, position])
+  @@map("classification_observations")
 }

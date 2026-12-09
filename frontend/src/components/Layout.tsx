@@ -20,9 +20,17 @@ export function Layout() {
 
   const links = (
     <>
-      <NavLink to="/" end className={navLink} onClick={() => setMenuOpen(false)}>
+      <NavLink to="/classificar" className={navLink} onClick={() => setMenuOpen(false)}>
+        Classificar
+      </NavLink>
+      <NavLink to="/modelos" className={navLink} onClick={() => setMenuOpen(false)}>
         Modelos
       </NavLink>
+      {user && (
+        <NavLink to="/perfil" className={navLink} onClick={() => setMenuOpen(false)}>
+          Perfil
+        </NavLink>
+      )}
       {user && (
         <NavLink to="/minhas-motas" className={navLink} onClick={() => setMenuOpen(false)}>
           As minhas motas
@@ -88,7 +96,7 @@ export function Layout() {
       </main>
 
       <footer className="border-t border-zinc-200 py-6 text-center text-xs text-zinc-500">
-        MotoConfig: configurador de motas (projeto académico). Não há venda nem pagamentos online.
+        MotoConfig: classificador e configurador de motas (projeto académico). Não há venda nem pagamentos online. <a href="/motas/creditos.txt" className="underline">Créditos das fotografias</a>
       </footer>
     </div>
   )

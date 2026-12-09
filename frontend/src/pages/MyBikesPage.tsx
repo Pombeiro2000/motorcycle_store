@@ -65,7 +65,7 @@ export function MyBikesPage() {
               </select>
             </label>
           )}
-          <Link to="/" className={btn.primary}>
+          <Link to="/modelos" className={btn.primary}>
             Nova configuração
           </Link>
         </div>
@@ -91,7 +91,7 @@ export function MyBikesPage() {
         <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center">
           <p className="font-medium">Ainda não guardou nenhuma configuração.</p>
           <p className="mt-1 text-sm text-zinc-600">Escolha um modelo no catálogo para começar.</p>
-          <Link to="/" className={`${btn.primary} mt-4`}>
+          <Link to="/modelos" className={`${btn.primary} mt-4`}>
             Ver modelos
           </Link>
         </div>

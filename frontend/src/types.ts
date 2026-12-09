@@ -53,3 +53,36 @@ export type ConfigurationInput = {
   colorId: number
   accessoryIds: number[]
 }
+
+// ---------- Classificador (chave dicotómica) ----------
+
+export type KeyNode = { question: string; options: { label: string; next: KeyNode | string }[] }
+
+type KeyObject = { id: string; name: string; family: string }
+
+export type Observation = {
+  position: number
+  image: string | null
+  answered: boolean
+  correct: boolean | null
+  /** Só vem preenchido depois de responder */
+  target: KeyObject | null
+  identified: KeyObject | null
+  steps: { question: string; answer: string }[]
+}
+
+export type Tally = { total: number; correct: number; percentage: number }
+
+export type FamilyStats = Tally & { family: string; share: number }
+
+export type SessionSummary = Tally & {
+  id: number
+  keyName: string
+  createdAt: string
+  finishedAt: string | null
+  size: number
+}
+
+export type SessionDetail = SessionSummary & { root: KeyNode; observations: Observation[]; families: FamilyStats[] }
+
+export type Statistics = Tally & { sessionCount: number; families: FamilyStats[]; sessions: SessionSummary[] }

@@ -1,0 +1,114 @@
+{
+  "name": "Tipos de motociclos",
+  "objects": [
+    { "id": "scooter", "name": "Scooter", "family": "Urbanas", "images": ["/motas/m07.jpg", "/motas/m19.jpg"] },
+    { "id": "maxiscooter", "name": "Maxiscooter", "family": "Urbanas", "images": ["/motas/m02.jpg", "/motas/m14.jpg"] },
+    { "id": "naked", "name": "Naked", "family": "Estrada", "images": ["/motas/m11.jpg", "/motas/m23.jpg"] },
+    { "id": "desportiva", "name": "Desportiva", "family": "Estrada", "images": ["/motas/m04.jpg", "/motas/m16.jpg"] },
+    { "id": "touring", "name": "Touring", "family": "Estrada", "images": ["/motas/m09.jpg", "/motas/m21.jpg"] },
+    { "id": "custom", "name": "Custom (cruiser)", "family": "Estrada", "images": ["/motas/m01.jpg", "/motas/m13.jpg"] },
+    { "id": "cafe-racer", "name": "Café racer", "family": "Estrada", "images": ["/motas/m12.jpg", "/motas/m24.jpg"] },
+    { "id": "trail", "name": "Trail", "family": "Aventura e todo-o-terreno", "images": ["/motas/m05.jpg", "/motas/m17.jpg"] },
+    { "id": "scrambler", "name": "Scrambler", "family": "Aventura e todo-o-terreno", "images": ["/motas/m08.jpg", "/motas/m20.jpg"] },
+    { "id": "enduro", "name": "Enduro", "family": "Aventura e todo-o-terreno", "images": ["/motas/m03.jpg", "/motas/m15.jpg"] },
+    { "id": "motocross", "name": "Motocross", "family": "Aventura e todo-o-terreno", "images": ["/motas/m10.jpg", "/motas/m22.jpg"] },
+    { "id": "supermoto", "name": "Supermoto", "family": "Aventura e todo-o-terreno", "images": ["/motas/m06.jpg", "/motas/m18.jpg"] }
+  ],
+  "root": {
+    "question": "Que formato tem a mota?",
+    "options": [
+      {
+        "label": "Scooter: carroçaria fechada, com espaço para apoiar os pés à frente do banco.",
+        "next": {
+          "question": "Qual é o tamanho da scooter?",
+          "options": [
+            { "label": "Compacta e leve, com rodas pequenas e para-brisas baixo ou inexistente.", "next": "scooter" },
+            { "label": "Grande e volumosa, com túnel central, banco largo e para-brisas.", "next": "maxiscooter" }
+          ]
+        }
+      },
+      {
+        "label": "Motociclo convencional: o condutor senta-se com o depósito entre as pernas.",
+        "next": {
+          "question": "Como é o guarda-lamas da frente e a carroçaria?",
+          "options": [
+            {
+              "label": "Moto estreita e leve, com guarda-lamas alto e banco comprido e plano.",
+              "next": {
+                "question": "Que pneus tem?",
+                "options": [
+                  { "label": "Pneus de estrada, quase lisos, em jantes pequenas.", "next": "supermoto" },
+                  {
+                    "label": "Pneus com tacos grandes, para terra.",
+                    "next": {
+                      "question": "Tem equipamento para circular na estrada (farol e suporte de matrícula)?",
+                      "options": [
+                        { "label": "Sim, tem farol e matrícula ou o respetivo suporte.", "next": "enduro" },
+                        { "label": "Não: é uma moto só de competição em pista de terra.", "next": "motocross" }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "label": "Outro tipo de moto, de estrada ou de viagem.",
+              "next": {
+                "question": "Tem proteção contra o vento (carenagem ou para-brisas de série)?",
+                "options": [
+                  {
+                    "label": "Sim, tem carenagem ou para-brisas.",
+                    "next": {
+                      "question": "Qual é a postura da moto?",
+                      "options": [
+                        { "label": "Alta, com guiador largo, suspensão longa e posição direita.", "next": "trail" },
+                        {
+                          "label": "Mais baixa, pensada para asfalto.",
+                          "next": {
+                            "question": "Para que foi desenhada?",
+                            "options": [
+                              { "label": "Velocidade: carenagem justa, condutor inclinado para a frente.", "next": "desportiva" },
+                              { "label": "Viagens longas: para-brisas grande, banco largo e malas.", "next": "touring" }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Não, o motor e o farol estão à vista.",
+                    "next": {
+                      "question": "Como são o banco e o guiador?",
+                      "options": [
+                        { "label": "Moto baixa e comprida, banco muito baixo e pés avançados.", "next": "custom" },
+                        {
+                          "label": "Banco à altura normal.",
+                          "next": {
+                            "question": "Qual destes pormenores se destaca?",
+                            "options": [
+                              {
+                                "label": "Estilo retro: pneus mistos, escape alto ou guiador baixo e banco curto.",
+                                "next": {
+                                  "question": "Para que lado aponta o estilo?",
+                                  "options": [
+                                    { "label": "Terra: pneus com relevo, escape subido e guiador largo.", "next": "scrambler" },
+                                    { "label": "Pista antiga: guiador baixo e banco curto com traseira arredondada.", "next": "cafe-racer" }
+                                  ]
+                                }
+                              },
+                              { "label": "Estilo moderno e despido, com linhas angulosas e guiador direito.", "next": "naked" }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
