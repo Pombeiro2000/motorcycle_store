@@ -1,0 +1,137 @@
+\chapter{Desenvolvimento da Solução}\label{cap:desenvolvimento}
+
+\section{Organização do código}
+
+O backend separa as responsabilidades em pastas: \code{routes} (um encaminhador por recurso), \code{schemas}
+(validação), \code{services} (regras de negócio e acesso a dados), \code{middleware} (autenticação, erros, limites e
+registo de pedidos) e \code{lib} (configuração e utilitários). As regras que não dependem da base de dados, como o
+cálculo do preço, o percurso da chave e as estatísticas, estão em módulos puros, testáveis isoladamente. O frontend
+organiza-se em \code{pages}, \code{components}, \code{context}, \code{services} e \code{utils}.
+
+\section{Autenticação}
+
+No registo, a palavra-passe é transformada num resumo com bcrypt \parencite{provos1999}, com um fator de custo de 12,
+em linha com as recomendações da \textcite{owasp}. No início de sessão, o servidor emite um JWT
+\parencite{rfc7519} assinado com HMAC-SHA256, com validade configurável (24 horas por omissão), e guarda-o num cookie
+\code{httpOnly} com \code{SameSite=Lax}, que o JavaScript da página não consegue ler. Em produção o cookie é também
+\code{Secure}, e o servidor recusa arrancar sem um segredo com pelo menos 32 caracteres. Um \textit{middleware}
+valida o token nas rotas protegidas.
+
+\section{Catálogo e configurador}
+
+O catálogo organiza-se em modelos, cada um com versões, cores e acessórios compatíveis. O preço total é a soma do
+preço base da versão, do acréscimo da cor e dos acessórios escolhidos. O browser calcula-o a cada escolha, para dar
+resposta imediata, mas o servidor ignora qualquer valor recebido: volta a calcular o preço e confirma que a cor e os
+acessórios pertencem ao modelo da versão antes de guardar.
+
+\section{Classificador}
+
+\subsection{Validação das regras}
+
+As regras são descritas por um esquema Zod recursivo. Cada nó tem uma pergunta e um tuplo de \emph{exatamente} duas
+alternativas, pelo que uma regra com três opções é rejeitada pela própria estrutura. Depois da validação de forma,
+são feitas verificações de coerência:
+
+\begin{lstlisting}
+const ids = new Set(key.objects.map((o) => o.id))
+if (ids.size !== key.objects.length) fail('Há objetos com o id repetido')
+
+const reachable = new Set(leaves(key.root))
+for (const id of reachable)
+  if (!ids.has(id)) fail(`A chave aponta para um objeto inexistente: ${id}`)
+for (const id of ids)
+  if (!reachable.has(id)) fail(`Nenhum caminho da chave leva ao objeto: ${id}`)
+\end{lstlisting}
+
+A chave por omissão passa por esta mesma validação no arranque do servidor, pelo que um erro de edição no ficheiro é
+detetado de imediato.
+
+\subsection{Percurso da chave}
+
+A função que determina o objeto identificado recebe a lista de escolhas e só aceita um caminho que termine exatamente
+numa folha:
+
+\begin{lstlisting}
+export function followPath(root, choices) {
+  let node = root
+  const steps = []
+  for (let i = 0; i < choices.length; i++) {
+    const option = node.options[choices[i]]
+    if (!option) return null
+    steps.push({ question: node.question, answer: option.label })
+    if (typeof option.next === 'string') {
+      return i === choices.length - 1 ? { objectId: option.next, steps } : null
+    }
+    node = option.next
+  }
+  return null
+}
+\end{lstlisting}
+
+A lista de perguntas e respostas percorridas é guardada com a observação, o que permite mostrar ao utilizador em que
+decisão se enganou.
+
+\subsection{Sessões}
+
+Ao criar uma sessão, os objetos são baralhados com o algoritmo de Fisher-Yates e não se repetem enquanto houver
+objetos por mostrar. A resposta a uma sessão omite o objeto certo de cada observação ainda por responder. Para
+impedir que uma resposta seja substituída, mesmo com pedidos simultâneos, a atualização só se aplica a observações
+sem resposta:
+
+\begin{lstlisting}
+const { count } = await prisma.classificationObservation.updateMany({
+  where: { id: observation.id, identifiedId: null },
+  data: { identifiedId: result.objectId, correct, steps, answeredAt },
+})
+if (count === 0) throw new HttpError(409, 'Este objeto já foi classificado')
+\end{lstlisting}
+
+Todas as consultas filtram pelo identificador do utilizador autenticado, de modo que a sessão de outra pessoa é
+tratada como inexistente.
+
+\subsection{Estatísticas}
+
+As estatísticas são calculadas a partir das observações respondidas: total, corretas e percentagem arredondada a uma
+casa decimal, globalmente, por sessão e por família. Para cada família calcula-se ainda a percentagem que representa
+no total de objetos apresentados. Os gráficos são desenhados em SVG e HTML pelo próprio frontend, sem bibliotecas
+adicionais.
+
+\subsection{Exportação}
+
+O servidor gera os três formatos a partir da mesma estrutura de dados. O JSON inclui utilizador, data, resumo,
+famílias e observações. O CSV usa ponto e vírgula e a marca de ordem de \textit{bytes} UTF-8, para abrir corretamente
+no Excel em português. O PDF é produzido com a biblioteca PDFKit \parencite{pdfkit}. No CSV, os valores começados por
+\code{=}, \code{+}, \code{-} ou \code{@} são antecedidos de um apóstrofo, porque os nomes dos objetos podem vir de um
+ficheiro carregado pelo utilizador e uma folha de cálculo interpretá-los-ia como fórmulas.
+
+\subsection{Carregamento de regras}
+
+O utilizador escolhe um ficheiro JSON; o browser lê-o e envia o conteúdo na criação da sessão. O servidor valida-o
+como descrito acima, aceita no máximo 100 objetos e restringe as imagens a endereços \code{https} ou aos ficheiros da
+própria aplicação. O formato está no Apêndice~\ref{ap:formato}.
+
+\section{Interface}
+
+A página inicial apresenta o classificador. A sessão mostra uma barra numerada que assinala os objetos corretos e
+errados, a fotografia e as duas alternativas identificadas por A e B, com um botão para voltar à pergunta anterior.
+Um contexto de autenticação mantém o utilizador atual, e um componente de rota protegida encaminha para o início de
+sessão quem tenta aceder a páginas reservadas. Foram usados elementos semânticos, texto alternativo nas imagens,
+etiquetas nos formulários e navegação por teclado, de acordo com princípios das diretrizes de acessibilidade
+\parencite{wcag}; não foi feita uma auditoria formal de conformidade.
+
+\section{Segurança}
+
+Além da autenticação, a API aplica cabeçalhos de segurança com Helmet, limita o corpo dos pedidos a 100~kB, restringe
+a origem por CORS, valida todos os dados de entrada e limita a 20 as tentativas de registo e de início de sessão por
+endereço IP em cada 15 minutos. Os erros inesperados são registados no servidor e devolvidos ao cliente sem detalhes
+internos.
+
+\section{Execução e publicação}
+
+Em desenvolvimento, o Docker Compose \parencite{compose} arranca a base de dados, a API e a interface; o
+\textit{backend} aplica as migrações e preenche o catálogo se estiver vazio. Para produção há uma configuração
+própria, com imagens compiladas, em que só o nginx fica exposto e os segredos são obrigatórios.
+
+O fluxo de integração contínua em GitHub Actions executa a verificação de tipos, o \textit{lint}, os testes
+unitários e de integração com um PostgreSQL temporário, a compilação e a construção das imagens de produção, em
+envios para o ramo principal e em \textit{Pull Requests}.

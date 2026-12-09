@@ -1,0 +1,43 @@
+\chapter{Introdução}
+
+O presente relatório documenta o projeto desenvolvido na unidade curricular de Laboratórios de Informática, da
+Licenciatura em Engenharia Informática Aplicada. O enunciado propõe a construção de uma ferramenta web que auxilie um
+utilizador a classificar objetos, apoiada em chaves dicotómicas, deixando a cada grupo a escolha do tema. O grupo
+escolheu os motociclos, área de interesse comum aos seus elementos.
+
+\section{Contexto e problema}
+
+Há situações em que é necessário capacitar rapidamente um conjunto de pessoas para identificar objetos que não
+conhecem bem. O enunciado dá o exemplo da observação de aves, em que nem todos os participantes têm o mesmo nível de
+conhecimento. O mesmo acontece no mundo dos motociclos: quem começa a interessar-se por motas, quem estuda para uma
+carta de condução ou quem trabalha no atendimento de um concessionário nem sempre distingue uma \textit{trail} de uma
+\textit{touring}, ou uma \textit{scrambler} de uma \textit{café racer}.
+
+Consultar uma lista de definições obriga a pessoa a memorizar tudo antes de conseguir aplicar o conhecimento. Uma
+chave dicotómica inverte o processo: parte do que a pessoa está a ver e, com perguntas sucessivas de duas
+alternativas, conduz até à identificação. Ao repetir o percurso com vários objetos, o utilizador aprende quais são os
+traços que distinguem cada grupo.
+
+\section{Objetivos}
+
+O objetivo geral é disponibilizar uma aplicação web que suporte sessões de observação e classificação de motociclos.
+Este objetivo desdobra-se nos seguintes objetivos específicos:
+
+\begin{enumerate}
+  \item definir o conjunto de objetos a observar, as respetivas famílias e a chave dicotómica que os distingue;
+  \item apresentar a representação de cada objeto e guiar o utilizador por ecrãs de decisão binária;
+  \item indicar o objeto identificado, correto ou não, e guardar a lista de objetos classificados;
+  \item apresentar estatísticas das observações, com gráficos e tabelas;
+  \item exportar os resultados em PDF, CSV ou JSON, à escolha do utilizador;
+  \item permitir o carregamento de outras regras de classificação a partir de um ficheiro JSON (objetivo opcional);
+  \item documentar o processo, desde a conceção até à execução.
+\end{enumerate}
+
+\section{Estrutura do documento}
+
+O Capítulo~\ref{cap:enquadramento} apresenta o conceito de chave dicotómica e justifica as opções tomadas. O
+Capítulo~\ref{cap:planeamento} descreve o planeamento, a gestão do trabalho e a evolução do âmbito. Os requisitos são
+especificados no Capítulo~\ref{cap:requisitos}. O Capítulo~\ref{cap:concecao} apresenta a conceção da solução e o
+Capítulo~\ref{cap:desenvolvimento} a sua implementação. Os testes são descritos no Capítulo~\ref{cap:testes} e os
+resultados analisados no Capítulo~\ref{cap:resultados}. Por fim, o Capítulo~\ref{cap:dificuldades} reúne as
+dificuldades encontradas e o Capítulo~\ref{cap:conclusoes} as conclusões e o trabalho futuro.

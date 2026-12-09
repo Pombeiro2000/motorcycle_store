@@ -1,0 +1,182 @@
+\chapter{Conceção da Solução}\label{cap:concecao}
+
+\section{Arquitetura}
+
+A solução segue uma arquitetura cliente-servidor em três camadas (Figura~\ref{fig:arquitetura}). A interface é uma
+SPA em React, construída com Vite e estilizada com Tailwind CSS \parencite{react,vite,tailwind}. A API segue o estilo
+REST \parencite{fielding2000}, é implementada em Node.js com Express \parencite{express} e valida os dados recebidos
+com Zod \parencite{zod}. A persistência usa PostgreSQL \parencite{postgresql}, acedido através do ORM Prisma
+\parencite{prisma}. As três partes são escritas ou tipadas em TypeScript \parencite{typescript}.
+
+\begin{figure}[H]
+\caption{Arquitetura da solução}\label{fig:arquitetura}
+\centering
+\begin{tikzpicture}[
+  caixa/.style={draw,rounded corners,align=center,text width=2.7cm,minimum height=2.7cm,font=\footnotesize\setstretch{1.2}},
+  seta/.style={-{Stealth},thick},
+  etiqueta/.style={font=\scriptsize,above}]
+  \node[caixa,fill=cinza,text width=2cm] (u) at (0,0) {\textbf{Browser}\\[4pt]computador ou telemóvel};
+  \node[caixa,fill=azul] (f) at (3.9,0) {\textbf{Interface}\\[4pt]Servidor Vite\\Aplicação React};
+  \node[caixa,fill=verdeclaro] (a) at (8.5,0) {\textbf{API REST}\\[4pt]Express\\Validação (Zod)\\Chave dicotómica\\(ficheiro JSON)};
+  \node[caixa,fill=laranja,text width=2.2cm] (d) at (12.9,0) {\textbf{Base de dados}\\[4pt]PostgreSQL 17};
+  \draw[seta] (u) -- node[etiqueta]{HTTP} (f);
+  \draw[seta] (f) -- node[etiqueta]{/api} (a);
+  \draw[seta] (a) -- node[etiqueta]{SQL} (d);
+  \begin{scope}[on background layer]
+    \node[draw,dashed,rounded corners,fit=(f)(d),inner sep=9pt,label={[font=\scriptsize]above:Docker Compose (um contentor por serviço)}] {};
+  \end{scope}
+\end{tikzpicture}
+\nota{Ambiente de desenvolvimento. As setas indicam quem faz o pedido; as respostas seguem o caminho inverso.}
+\end{figure}
+
+Em desenvolvimento, o servidor do Vite encaminha os pedidos \code{/api} para o backend. Em produção, é o nginx que
+serve os ficheiros compilados e faz esse encaminhamento. Nos dois casos o browser vê uma única origem, o que
+simplifica o envio do cookie de sessão.
+
+\section{Modelo de dados}
+
+O modelo divide-se em dois grupos ligados pelo utilizador (Figura~\ref{fig:er}). O primeiro suporta o catálogo e o
+configurador; o segundo, o classificador.
+
+\begin{landscape}
+\begin{figure}[p]
+\caption{Modelo de dados relacional}\label{fig:er}
+\centering
+\begin{tikzpicture}[
+  ent/.style={draw,rounded corners=2pt,font=\scriptsize\setstretch{1},align=left,inner sep=4pt,text width=3.6cm,fill=azul},
+  novo/.style={ent,fill=verdeclaro},
+  rel/.style={thick},
+  c/.style={font=\scriptsize\bfseries,inner sep=1.5pt}]
+  \newcommand{\tab}[1]{\textbf{#1}\\[-4pt]\rule{\linewidth}{0.3pt}\\}
+  % classificador
+  \node[ent,fill=cinza] (user) at (0,3.7) {\tab{users}id (PK)\\name\\email (único)\\password\_hash\\created\_at\\updated\_at};
+  \node[novo] (sess) at (6,3.7) {\tab{classification\_sessions}id (PK)\\user\_id (FK)\\key (JSON)\\created\_at\\finished\_at};
+  \node[novo] (obs) at (12,3.7) {\tab{classification\_observations}id (PK)\\session\_id (FK)\\position\\target\_id\\image\\identified\_id\\correct\\steps (JSON)\\answered\_at};
+  % catálogo e configurador
+  \node[ent] (conf) at (6,-1.4) {\tab{configurations}id (PK)\\user\_id (FK)\\version\_id (FK)\\color\_id (FK)\\name\\total\_price\\created\_at\\updated\_at};
+  \node[ent] (ver) at (12,-0.2) {\tab{versions}id (PK)\\model\_id (FK)\\name, description\\base\_price\\engine\_cc, power\_hp};
+  \node[ent] (cor) at (12,-2.9) {\tab{colors}id (PK)\\model\_id (FK)\\name, hex\_code\\extra\_price};
+  \node[ent] (mod) at (18,-1.4) {\tab{models}id (PK)\\name\\slug (único)\\category\\description};
+  \node[ent] (ca) at (6,-5.7) {\tab{configuration\_accessories}configuration\_id (PK, FK)\\accessory\_id (PK, FK)};
+  \node[ent] (acc) at (12,-5.7) {\tab{accessories}id (PK)\\name, description\\category, price};
+  \node[ent] (ma) at (18,-5.7) {\tab{model\_accessories}model\_id (PK, FK)\\accessory\_id (PK, FK)};
+  % relações: 1 no lado referenciado, N no lado da chave estrangeira
+  \draw[rel] (user.east) -- node[c,above,pos=0.1]{1} node[c,above,pos=0.9]{N} (sess.west);
+  \draw[rel] (sess.east) -- node[c,above,pos=0.1]{1} node[c,above,pos=0.9]{N} (obs.west);
+  \draw[rel] (user.south) |- node[c,right,pos=0.05]{1} node[c,above,pos=0.92]{N} (conf.west);
+  \draw[rel] ([yshift=5mm]conf.east) -- ++(0.55,0) |- node[c,above,pos=0.9]{1} (ver.west);
+  \draw[rel] ([yshift=-5mm]conf.east) -- ++(0.55,0) |- node[c,above,pos=0.9]{1} (cor.west);
+  \node[c,above] at ([xshift=2mm,yshift=5mm]conf.east) {N};
+  \node[c,below] at ([xshift=2mm,yshift=-5mm]conf.east) {N};
+  \draw[rel] (ver.east) -- ++(0.55,0) |- node[c,above,pos=0.9]{1} ([yshift=3mm]mod.west);
+  \draw[rel] (cor.east) -- ++(0.55,0) |- node[c,below,pos=0.9]{1} ([yshift=-3mm]mod.west);
+  \node[c,above] at ([xshift=2mm]ver.east) {N};
+  \node[c,above] at ([xshift=2mm]cor.east) {N};
+  \draw[rel] (conf.south) -- node[c,right,pos=0.2]{1} node[c,right,pos=0.8]{N} (ca.north);
+  \draw[rel] (ca.east) -- node[c,above,pos=0.1]{N} node[c,above,pos=0.9]{1} (acc.west);
+  \draw[rel] (acc.east) -- node[c,above,pos=0.1]{1} node[c,above,pos=0.9]{N} (ma.west);
+  \draw[rel] (mod.south) -- node[c,right,pos=0.1]{1} node[c,right,pos=0.9]{N} (ma.north);
+\end{tikzpicture}
+\nota{Elaborado a partir do ficheiro \code{schema.prisma}. Cinzento: contas; verde: classificador; azul: catálogo e
+configurador. Preços em cêntimos.}
+\end{figure}
+\end{landscape}
+
+Três decisões merecem justificação. Primeiro, a chave dicotómica não é decomposta em tabelas: é guardada como um
+documento JSONB em cada sessão. Uma árvore é lida sempre por inteiro, e a cópia por sessão preserva o histórico
+quando as regras mudam. Segundo, uma observação por responder tem \code{identified\_id} vazio, o que permite retomar
+sessões. Terceiro, os preços são inteiros em cêntimos, para evitar erros de arredondamento.
+
+\section{Conjunto de objetos e famílias}
+
+\begin{table}[H]
+\caption{Objetos a classificar, por família}\label{tab:objetos}
+\footnotesize\setstretch{1.15}
+\begin{tabularx}{\textwidth}{@{}P{4.5cm}L@{}}
+\toprule
+Família & Tipos\\
+\midrule
+Estrada & Naked, desportiva, touring, custom (\textit{cruiser}), café racer\\
+Aventura e todo-o-terreno & Trail, scrambler, enduro, motocross, supermoto\\
+Urbanas & Scooter, maxiscooter\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Optou-se por classificar \emph{tipos} de mota e não modelos comerciais, porque os tipos distinguem-se por traços
+visíveis. Cada tipo tem duas fotografias do Wikimedia Commons, escolhidas ao acaso em cada sessão, o que evita que o
+utilizador memorize imagens em vez de aprender os traços. Os créditos estão no Apêndice~\ref{ap:creditos}. Os nomes
+dos ficheiros são neutros (\code{m01.jpg}, \code{m02.jpg}), para que o endereço da imagem não revele a resposta.
+
+\section{Chave dicotómica}
+
+A Figura~\ref{fig:chave} apresenta a árvore completa. As primeiras perguntas separam os grupos visualmente mais
+distintos (o formato de scooter e a silhueta de todo-o-terreno); as últimas tratam as distinções mais subtis, como
+scrambler e café racer.
+
+\begin{landscape}
+\begin{figure}[p]
+\caption{Chave dicotómica dos doze tipos de motociclo}\label{fig:chave}
+\centering
+\input{figuras/chave}
+\nota{Cada ramo está identificado por uma versão abreviada da alternativa apresentada na aplicação. O texto integral
+está no ficheiro \code{backend/src/data/chave-motas.json}.}
+\end{figure}
+\end{landscape}
+
+\section{Fluxo de uma classificação}
+
+\begin{figure}[H]
+\caption{Sequência de uma resposta}\label{fig:sequencia}
+\centering
+\begin{tikzpicture}[font=\scriptsize,>={Stealth},
+  cab/.style={draw,rounded corners,fill=cinza,minimum width=2.6cm,minimum height=0.7cm}]
+  \node[cab] (u) at (0,0) {Utilizador};
+  \node[cab] (f) at (4,0) {Interface};
+  \node[cab] (a) at (8,0) {API};
+  \node[cab] (d) at (12,0) {Base de dados};
+  \foreach \n in {u,f,a,d} \draw[dashed,gray] (\n.south) -- ++(0,-7);
+  \draw[->] (0,-1) -- node[above]{iniciar sessão} (4,-1);
+  \draw[->] (4,-1.7) -- node[above]{POST /sessions} (8,-1.7);
+  \draw[->] (8,-2.2) -- node[above]{sorteia e grava} (12,-2.2);
+  \draw[->,dashed] (8,-2.9) -- node[above]{chave + imagens, sem respostas} (4,-2.9);
+  \draw[->] (0,-3.7) -- node[above]{escolhas A/B} (4,-3.7);
+  \draw[->] (4,-4.5) -- node[above]{POST escolhas [1,0,\dots]} (8,-4.5);
+  \draw[->] (8,-5.2) -- node[above]{percorre a chave e grava} (12,-5.2);
+  \draw[->,dashed] (8,-5.9) -- node[above]{identificado, correto} (4,-5.9);
+  \draw[->,dashed] (4,-6.6) -- node[above]{resultado} (0,-6.6);
+\end{tikzpicture}
+\end{figure}
+
+As perguntas intermédias são resolvidas no browser, sem pedidos à API, para que a navegação seja imediata. Só quando
+o caminho chega a um objeto é enviado o pedido com a lista das escolhas.
+
+\section{API}
+
+\begin{table}[H]
+\caption{Rotas da API}\label{tab:api}
+\footnotesize\setstretch{1.1}
+\begin{tabularx}{\textwidth}{@{}P{3.3cm}P{5.8cm}LP{0.8cm}@{}}
+\toprule
+Método & Rota & Função & Auth\\
+\midrule
+GET & \rota{/api/health} & Estado da API e da base de dados & --\\
+POST & \rota{/api/auth/register}, \rota{/login}, \rota{/logout} & Conta e sessão & --\\
+GET & \rota{/api/auth/me} & Utilizador atual & Sim\\
+GET & \rota{/api/models}, \rota{/api/models/:slug} & Catálogo & --\\
+GET, POST & \rota{/api/configurations} & Listar e criar configurações & Sim\\
+GET, PUT, DELETE & \rota{/api/configurations/:id} & Consultar, editar, apagar & Sim\\
+GET & \rota{/api/classification/key} & Chave por omissão & --\\
+GET, POST & \rota{/api/classification/sessions} & Listar e criar sessões & Sim\\
+GET & \rota{/api/classification/sessions/:id} & Detalhe de uma sessão & Sim\\
+POST & \rota{/api/classification/sessions/:id}\newline \rota{/observations/:position} & Responder a um objeto & Sim\\
+GET & \rota{/api/classification/stats} & Estatísticas do utilizador & Sim\\
+GET & \rota{/api/classification/export} & Exportar (format, sessionId) & Sim\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Os erros são devolvidos em JSON, com uma mensagem legível e o código HTTP adequado: 400 para dados inválidos, 401 sem
+sessão, 404 para recursos inexistentes ou de outro utilizador, 409 para conflitos (como responder duas vezes ao mesmo
+objeto), 413 para pedidos demasiado grandes, 429 para excesso de tentativas de autenticação e 503 quando a base de
+dados está indisponível.

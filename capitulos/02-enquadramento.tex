@@ -1,0 +1,63 @@
+\chapter{Enquadramento}\label{cap:enquadramento}
+
+Este capítulo apresenta o conceito em que assenta a ferramenta, a sua relação com outras técnicas de classificação, as
+referências de interface consideradas e o que distingue a solução desenvolvida.
+
+\section{Chaves dicotómicas}
+
+Uma chave dicotómica é um instrumento de identificação em que cada passo oferece duas alternativas mutuamente
+exclusivas, e cada alternativa conduz a um novo passo ou a uma identificação final \parencite{infopedia}. A técnica é
+muito usada na classificação de seres vivos e não pretende abranger todas as espécies existentes, mas um grupo
+restrito e previamente definido. \textcite{pankhurst1991} descreve a construção e a avaliação destas chaves no
+contexto da taxonomia assistida por computador.
+
+Três propriedades de uma boa chave orientaram o desenho da solução:
+
+\begin{itemize}
+  \item \textbf{Exclusividade:} para um mesmo objeto, só uma das duas alternativas deve ser verdadeira.
+  \item \textbf{Cobertura:} todos os objetos do conjunto têm de ser alcançáveis por algum caminho.
+  \item \textbf{Observabilidade:} cada pergunta deve poder ser respondida olhando para o objeto, sem medições nem
+        conhecimentos prévios. Perguntas sobre a cilindrada, por exemplo, não servem quando só existe uma fotografia.
+\end{itemize}
+
+\section{Relação com as árvores de decisão}
+
+Do ponto de vista informático, uma chave dicotómica é uma árvore binária em que os nós internos são perguntas e as
+folhas são objetos. As árvores de decisão da aprendizagem automática têm a mesma forma, mas a ordem das perguntas é
+calculada a partir de dados, escolhendo em cada nó o atributo que mais informação fornece \parencite{quinlan1986}. No
+MotoConfig a árvore foi construída manualmente, porque o conjunto é pequeno, as perguntas têm de ser compreensíveis
+por uma pessoa e não existe um conjunto de dados anotado.
+
+O número de decisões necessárias cresce lentamente com o número de objetos: uma árvore binária equilibrada com
+\(n\) folhas tem profundidade \(\lceil \log_2 n \rceil\), ou seja, quatro decisões para doze objetos. A chave
+implementada não é perfeitamente equilibrada, porque a ordem das perguntas privilegia as diferenças mais fáceis de
+ver; os caminhos têm entre duas e seis decisões.
+
+\section{Pertinência e relevância}
+
+A ferramenta tem utilidade como apoio à aprendizagem: o utilizador pratica, recebe resposta imediata e consegue ver,
+por família, onde erra mais. Como as regras são um ficheiro de dados, a mesma aplicação serve outros temas, como a
+nervação das folhas usada no enunciado, sem alterar o código.
+
+\section{Referências de interface}
+
+A apresentação das sessões inspirou-se em plataformas portuguesas de preparação para o exame de condução, como o Bom
+Condutor: uma barra numerada com o estado de cada questão, a imagem em destaque, as alternativas identificadas por
+letras e um perfil com percentagens e histórico. Adotou-se apenas a linguagem visual. A mecânica é diferente: essas
+plataformas avaliam conhecimentos com perguntas independentes de escolha múltipla, enquanto o MotoConfig conduz a
+identificação de um objeto por decisões binárias encadeadas. Não foram usadas imagens, textos nem código dessas
+plataformas.
+
+\section{Diferenciação da solução}
+
+Quatro aspetos distinguem a solução:
+
+\begin{enumerate}
+  \item \textbf{Regras como dados:} a chave está num ficheiro JSON validado, e não em condições escritas no código.
+  \item \textbf{Correção no servidor:} o cliente envia as escolhas feitas e é o servidor que determina o objeto
+        identificado. A resposta certa nunca é enviada ao browser antes de o utilizador responder.
+  \item \textbf{Histórico fiel:} cada sessão guarda uma cópia da chave usada, pelo que alterar as regras não modifica
+        resultados antigos.
+  \item \textbf{Ligação ao catálogo:} a classificação convive, na mesma conta, com o configurador de motas
+        desenvolvido na primeira fase do projeto.
+\end{enumerate}

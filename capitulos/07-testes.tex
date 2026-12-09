@@ -1,0 +1,64 @@
+\chapter{Testes e Validação}\label{cap:testes}
+
+\section{Estratégia}
+
+Os testes organizam-se em três níveis: unitários, para as regras sem base de dados; de integração, contra um
+PostgreSQL real; e de interface, com React Testing Library, que simula as ações do utilizador. A
+Tabela~\ref{tab:testes} resume os resultados da execução de 9 de dezembro de 2026.
+
+\begin{table}[H]
+\caption{Testes automáticos}\label{tab:testes}
+\footnotesize\setstretch{1.15}
+\begin{tabularx}{\textwidth}{@{}P{3.4cm}LP{1.2cm}P{1.6cm}@{}}
+\toprule
+Conjunto & O que verifica & Testes & Resultado\\
+\midrule
+Unitários (API) & Preços, validação, autenticação, erros, chave, estatísticas, exportação & 32 & 32 passam\\
+Integração (API) & Fluxos completos da loja e do classificador com base de dados & 16 & 16 passam\\
+Interface & Componentes e páginas & 24 & 24 passam\\
+\midrule
+Total & & 72 & 72 passam\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Casos relevantes do classificador}
+
+\begin{table}[H]
+\caption{Casos de teste do classificador}\label{tab:casos-teste}
+\footnotesize\setstretch{1.15}
+\begin{tabularx}{\textwidth}{@{}LL@{}}
+\toprule
+Caso & Resultado esperado\\
+\midrule
+Percorrer todos os caminhos da chave & Cada um dos 12 tipos é alcançado por um único caminho\\
+Caminho incompleto ou demasiado longo & Rejeitado\\
+Regra com três alternativas & Rejeitada\\
+Regra que aponta para um objeto inexistente & Rejeitada\\
+Sorteio de 10 objetos & Sem repetições\\
+Sessão acabada de criar & Não revela o objeto certo\\
+Responder duas vezes ao mesmo objeto & Código 409\\
+Aceder à sessão de outro utilizador & Código 404\\
+Valor começado por \code{=} no CSV & Neutralizado\\
+Exportação em PDF, CSV e JSON & Ficheiro do tipo pedido\\
+Carregar uma chave de folhas & Sessão criada com o novo tema\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Verificação no browser}
+
+Foi percorrida num browser uma sessão completa, desde o início de sessão até ao resumo, com a exportação nos três
+formatos, a consulta do perfil e a apresentação num ecrã com 390 píxeis de largura. As imagens de produção da API e
+da interface foram construídas sem erros.
+
+\section{Validação com utilizadores}
+
+Os testes automáticos provam que a chave é coerente, mas não que as perguntas são claras para quem olha para as
+fotografias. Essa propriedade só se avalia com pessoas.
+
+\preencher{pedir a pelo menos cinco pessoas que façam uma sessão. Registar o número de participantes, a percentagem de
+acerto, os tipos mais confundidos, as perguntas que geraram dúvidas e as alterações feitas à chave. Se não houver
+tempo, substituir este parágrafo pela indicação de que a validação ficou como trabalho futuro.}
+
+O desempenho indicado nos requisitos RNF.3 e RNF.4 não foi medido formalmente.

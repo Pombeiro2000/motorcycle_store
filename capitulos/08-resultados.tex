@@ -1,0 +1,76 @@
+\chapter{Apresentação e Análise dos Resultados}\label{cap:resultados}
+
+\newcommand{\ecra}[4][0.92]{%
+\begin{figure}[H]
+\caption{#3}\label{fig:#2}
+\centering
+\fbox{\includegraphics[width=#1\textwidth,height=0.78\textheight,keepaspectratio]{figuras/#2}}
+\nota{#4}
+\end{figure}}
+
+\section{A aplicação}
+
+As figuras seguintes mostram a aplicação em execução. Os resultados visíveis são dados de demonstração, gerados para
+ilustrar os ecrãs, e não medições feitas com utilizadores.
+
+\ecra{inicio}{Página inicial}{Apresenta o método em três passos e o acesso ao classificador e ao catálogo.}
+\ecra{classificar}{Início de uma sessão}{Permite iniciar uma sessão ou carregar outras regras.}
+\ecra[0.8]{pergunta}{Ecrã de decisão binária}{A barra superior indica o objeto atual entre os dez da sessão.}
+\ecra[0.8]{resposta}{Objeto identificado}{O sistema indica o tipo identificado, se está correto, e permite rever as decisões.}
+\ecra[0.7]{resumo}{Resumo de uma sessão}{Inclui gráfico, tabela por família, lista de objetos e exportação.}
+\ecra[0.8]{perfil}{Perfil do utilizador}{Estatísticas acumuladas e histórico de sessões.}
+\ecra{exportacao}{Excerto de um relatório exportado em PDF}{O mesmo conteúdo pode ser obtido em CSV ou JSON.}
+\ecra{catalogo}{Catálogo de motas}{Secção ``Modelos'', com cinco modelos fictícios de demonstração.}
+\ecra{configurador}{Configurador}{Versão, cor e acessórios, com o preço atualizado a cada escolha.}
+
+\section{Conformidade com o enunciado}
+
+\begin{table}[H]
+\caption{Conformidade com o enunciado}\label{tab:enunciado}
+\footnotesize\setstretch{1.1}
+\begin{tabularx}{\textwidth}{@{}P{6.4cm}P{1.6cm}L@{}}
+\toprule
+Pedido & Estado & Como\\
+\midrule
+Vários objetos por sessão, de um conjunto pré-definido & Cumprido & 10 por sessão, de 12 tipos\\
+Representação do objeto no ecrã & Cumprido & Fotografia\\
+Ecrãs de decisão binária & Cumprido & Alternativas A e B\\
+Objeto identificado, correto ou não & Cumprido & Resultado imediato\\
+Lista dos objetos classificados & Cumprido & Guardada por sessão\\
+Total, corretos e percentagem & Cumprido & Resumo e perfil\\
+Percentagem por categoria ou família & Cumprido & Três famílias\\
+Gráficos e tabelas & Cumprido & Gráfico circular, barras, tabelas\\
+Exportação em PDF, JSON ou CSV & Cumprido & Os três, à escolha\\
+Regras a partir de ficheiro (opcional) & Cumprido & JSON\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Estado dos requisitos do documento v3.1}
+
+\begin{table}[H]
+\caption{Estado dos requisitos do catálogo e configurador}\label{tab:estado}
+\footnotesize\setstretch{1.1}
+\begin{tabularx}{\textwidth}{@{}P{2cm}P{2.8cm}L@{}}
+\toprule
+Ref. & Estado & Observação\\
+\midrule
+RF.1 & Parcial & Catálogo com categoria, preço e cores; sem marca nem fotografias\\
+RF.2 & Não cumprido & Sem pesquisa nem filtros\\
+RF.3 & Parcial & Detalhes apresentados no configurador; sem página própria nem galeria\\
+RF.4, RF.5 & Parcial & Registo e autenticação funcionais; sem papel de administrador\\
+RF.6 & Não cumprido & Sem edição de dados pessoais (opcional)\\
+RF.7 & Parcial & Três secções numeradas na mesma página\\
+RF.8--RF.12 & Cumprido & Cor, acessórios, preço, resumo e gravação\\
+RF.13--RF.17 & Não cumprido & Aluguer (opcional)\\
+RF.18--RF.19 & Não cumprido & Sem painel de administração\\
+RF.20--RF.21 & Não cumprido & Opcionais\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Os requisitos do classificador (RF.22 a RF.31) estão cumpridos. Do catálogo e configurador ficaram por cumprir
+requisitos obrigatórios, sobretudo a pesquisa e os filtros (RF.2) e a administração (RF.18 e RF.19). A causa foi a
+reorientação do âmbito descrita na Secção~\ref{sec:evolucao}: o esforço passou para o que o enunciado pede. O caso de
+utilização que permitia ao visitante configurar uma mota sem conta também não é suportado, porque o configurador exige
+sessão iniciada.

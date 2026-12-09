@@ -1,0 +1,63 @@
+\chapter{Planeamento e Gestão do Projeto}\label{cap:planeamento}
+
+\section{Atividades e tarefas}
+
+A Tabela~\ref{tab:atividades} resume as atividades do projeto.
+
+\begin{table}[H]
+\caption{Atividades e tarefas do projeto}\label{tab:atividades}
+\footnotesize\setstretch{1.15}
+\begin{tabularx}{\textwidth}{@{}P{0.7cm}P{3.8cm}L@{}}
+\toprule
+Id & Atividade & Tarefas\\
+\midrule
+A1 & Planeamento e requisitos & Definição do âmbito, atores, casos de utilização e requisitos (documento v3.1).\\
+A2 & Estrutura base e autenticação & Projeto React, Express e Docker; registo, início e fim de sessão.\\
+A3 & Catálogo e configurador & Modelo de dados do catálogo, dados de exemplo, configurador com preço em tempo real.\\
+A4 & Configurações guardadas & Operações de criação, consulta, edição e remoção; página ``As minhas motas''.\\
+A5 & Qualidade e publicação & Tratamento de erros, testes automáticos, integração contínua e configuração de produção.\\
+A6 & Classificador & Reorientação do âmbito, chave dicotómica, sessões, estatísticas, exportação e fotografias.\\
+A7 & Relatório e apresentação & Redação colaborativa em LaTeX e preparação da apresentação.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Marcos e entregas}
+
+\begin{table}[H]
+\caption{Marcos e entregas do projeto}\label{tab:marcos}
+\footnotesize\setstretch{1.15}
+\begin{tabularx}{\textwidth}{@{}P{0.8cm}LP{4.2cm}@{}}
+\toprule
+Id & Marco ou entrega & Data\\
+\midrule
+M1 & Criação do repositório & 18 de novembro\\
+M2 & Esqueleto da aplicação (React, Express, Docker) & 21 de novembro\\
+M3 & Documento de requisitos, versão 3.1 & 27 de novembro\\
+M4 & Autenticação, catálogo, configurador, testes e publicação & 29 de novembro\\
+M5 & Classificador de motas & 9 de dezembro\\
+M6 & Relatório final & 14 de dezembro\\
+M7 & Apresentação final & 16 de dezembro\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Trabalho em equipa}
+
+O código é gerido com Git \parencite{progit} num repositório do GitHub. A escrita colaborativa do relatório é feita em
+LaTeX, num ramo próprio do mesmo repositório, com um ficheiro por capítulo. A comunicação entre os elementos do grupo
+foi feita por WhatsApp.
+
+\preencher{faz falta colocar o que cada um fez?}
+
+\section{Evolução do âmbito}\label{sec:evolucao}
+
+O documento de requisitos descreveu uma plataforma de divulgação e personalização de motociclos, com catálogo,
+configurador, contas e painel de administração. Ao confrontar o produto com o enunciado, o grupo verificou que essa
+plataforma não suportava a classificação de objetos, que é o objetivo central da unidade curricular.
+
+A decisão foi manter o tema e o trabalho já feito e acrescentar o classificador como funcionalidade principal, em vez
+de recomeçar. A autenticação, a base de dados, a infraestrutura e o catálogo foram reaproveitados; a página inicial
+passou a apresentar o classificador e o catálogo passou para a secção ``Modelos''. Em consequência, parte dos
+requisitos planeados para a loja, em particular o painel de administração, não foi implementada
+(Capítulo~\ref{cap:resultados}).

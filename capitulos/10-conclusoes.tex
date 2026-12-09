@@ -1,0 +1,42 @@
+\chapter{Conclusões}\label{cap:conclusoes}
+
+O projeto produziu uma aplicação web que cumpre os objetivos do enunciado: suporta sessões de classificação de motas
+com uma chave dicotómica, indica o objeto identificado, guarda os resultados, apresenta estatísticas e exporta-os em
+três formatos, incluindo ainda o carregamento opcional de regras. A separação entre as regras e o código torna a
+ferramenta reutilizável noutros temas.
+
+Do ponto de vista técnico, o trabalho abrangeu o ciclo completo de uma aplicação web: modelação de dados, API,
+autenticação, interface, testes automáticos e execução em contentores. Do ponto de vista de gestão, a principal
+aprendizagem foi a importância de validar cedo os requisitos contra o que é pedido, e de integrar o trabalho num
+único ramo com revisão, para evitar implementações duplicadas.
+
+\section{Limitações}
+
+A chave não foi ainda validada de forma sistemática com utilizadores; o conjunto tem duas fotografias por tipo; e
+parte dos requisitos da loja, incluindo a administração e a pesquisa, não foi implementada.
+
+\section{Trabalho futuro}
+
+\begin{itemize}
+  \item Validar a chave com utilizadores e reformular as perguntas que geram mais erros.
+  \item Estatísticas por pergunta, para identificar automaticamente as decisões mais difíceis.
+  \item Mais fotografias por tipo e outras famílias de objetos.
+  \item Carregamento de regras também em XML e partilha de chaves entre utilizadores.
+  \item Pesquisa e filtros no catálogo e painel de administração.
+  \item Auditoria de acessibilidade e medição de desempenho.
+\end{itemize}
+
+\section*{Declaração sobre a utilização de ferramentas de inteligência artificial}
+\addcontentsline{toc}{section}{Declaração sobre a utilização de inteligência artificial}
+
+Na realização deste projeto foram usadas as seguintes ferramentas de inteligência artificial:
+
+\begin{itemize}
+  \item \textbf{ChatGPT} \parencite{chatgpt}: apoio ao \textit{brainstorming} e criação de uma proposta visual para a
+        aplicação, que acabou por não ser usada.
+  \item \textbf{Claude e Claude Code} \parencite{claude,claudecode}: análise do enunciado e dos requisitos, geração de
+        grande parte do código do classificador e dos respetivos testes, pesquisa e seleção das fotografias e redação
+        da primeira versão deste relatório, incluindo os diagramas.
+\end{itemize}
+
+O grupo é responsável pela revisão dos resultados produzidos por estas ferramentas e pelo conteúdo final entregue.

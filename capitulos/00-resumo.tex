@@ -1,0 +1,37 @@
+\chapter*{Resumo}
+\addcontentsline{toc}{chapter}{Resumo}
+\noindent
+Este relatório descreve a conceção e o desenvolvimento do MotoConfig, uma aplicação web que ajuda um utilizador a
+aprender a classificar motociclos através de uma chave dicotómica. Numa sessão de observação, o utilizador vê a
+fotografia de uma mota sem a respetiva identificação e responde a uma sequência de perguntas com apenas duas
+alternativas até chegar a um de doze tipos, organizados em três famílias. O sistema indica o tipo identificado,
+compara-o com o objeto observado, regista o resultado e apresenta estatísticas, gráficos e tabelas, que podem ser
+exportados em PDF, CSV ou JSON. As regras de classificação estão separadas do código e podem ser substituídas por um
+ficheiro JSON carregado pelo utilizador.
+A aplicação inclui ainda um catálogo e um configurador de motas com cálculo de preço, desenvolvidos numa primeira
+fase do projeto e especificados no documento de requisitos, cujo âmbito foi depois reorientado para responder ao
+enunciado da unidade curricular. A solução usa React e TypeScript na interface, Node.js e Express na API e
+PostgreSQL com Prisma na persistência, é executada com Docker Compose e é verificada por 72 testes automáticos.
+
+\noindent\textit{Palavras-chave:} chave dicotómica, classificação de objetos, aplicação web, API REST, React,
+PostgreSQL
+
+\clearpage
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\begin{otherlanguage}{english}
+\noindent
+This report describes the design and development of MotoConfig, a web application that helps users learn to classify
+motorcycles by means of a dichotomous key. In an observation session, the user is shown an unlabelled photograph of a
+motorcycle and answers a sequence of two-option questions until one of twelve types, grouped into three families, is
+reached. The system states which type was identified, compares it with the observed object, records the outcome and
+presents statistics, charts and tables that can be exported as PDF, CSV or JSON. Classification rules are kept apart
+from the source code and can be replaced by a JSON file uploaded by the user.
+The application also includes a motorcycle catalogue and a price configurator, built in a first project stage and
+specified in the requirements document, whose scope was later redirected to meet the course assignment. The solution
+uses React and TypeScript for the interface, Node.js and Express for the API and PostgreSQL with Prisma for
+persistence, runs with Docker Compose and is checked by 72 automated tests.
+
+\noindent\textit{Keywords:} dichotomous key, object classification, web application, REST API, React, PostgreSQL
+\end{otherlanguage}
+\clearpage

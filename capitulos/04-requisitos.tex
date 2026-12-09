@@ -1,0 +1,133 @@
+\chapter{Especificação de Requisitos}\label{cap:requisitos}
+
+Os requisitos têm duas origens: o documento de requisitos v3.1, relativo ao catálogo e ao configurador, e o enunciado
+da unidade curricular, do qual decorrem os requisitos do classificador. A prioridade segue o método MoSCoW
+\parencite{moscow}: M (\textit{must have}, obrigatório), S (\textit{should have}, importante) e C (\textit{could
+have}, opcional).
+
+\section{Atores}
+
+\begin{itemize}
+  \item \textbf{Visitante:} utilizador sem sessão. Vê a página inicial, o catálogo e a chave de classificação.
+  \item \textbf{Utilizador registado:} faz sessões de classificação, consulta o seu perfil, exporta resultados,
+        carrega regras e guarda configurações de motas.
+  \item \textbf{Administrador:} previsto no documento v3.1 para gerir o catálogo. Não foi implementado.
+\end{itemize}
+
+\section{Casos de utilização do classificador}
+
+\begin{figure}[H]
+\caption{Casos de utilização do classificador}\label{fig:casos}
+\centering
+\begin{tikzpicture}[
+  uc/.style={draw,rounded corners=10pt,fill=azul,font=\footnotesize,align=center,minimum width=5cm,minimum height=0.8cm},
+  ator/.style={draw,fill=cinza,font=\footnotesize\bfseries,align=center,minimum width=2.8cm,minimum height=0.8cm}]
+  \node[uc] (c0) at (6,1.6) {Consultar a chave};
+  \node[uc] (c1) at (6,0.4) {UC.09 Classificar objetos};
+  \node[uc] (c2) at (6,-0.8) {UC.10 Consultar estatísticas};
+  \node[uc] (c3) at (6,-2.0) {UC.11 Exportar resultados};
+  \node[uc] (c4) at (6,-3.2) {UC.12 Carregar regras};
+  \node[ator] (v) at (0,1.6) {Visitante};
+  \node[ator] (r) at (0,-1.4) {Utilizador registado};
+  \draw (v.east) -- (c0.west);
+  \foreach \n in {c1,c2,c3,c4} \draw (r.east) -- (\n.west);
+  \begin{scope}[on background layer]
+    \node[draw,rounded corners,fit=(c0)(c4),inner sep=10pt,label={[font=\footnotesize\bfseries]above:MotoConfig}] {};
+  \end{scope}
+\end{tikzpicture}
+\end{figure}
+
+\subsection{UC.09 Classificar objetos}
+\textbf{Fluxo principal:} (1) o utilizador inicia uma sessão; (2) o sistema sorteia dez objetos e apresenta a
+imagem do primeiro; (3) o utilizador responde a perguntas com duas alternativas; (4) o sistema mostra o tipo
+identificado e se está correto; (5) o passo 3 repete-se para os restantes objetos; (6) o sistema apresenta o resumo.
+\textbf{Fluxos alternativos:} o utilizador pode voltar à pergunta anterior antes de chegar a um objeto; pode
+interromper a sessão e retomá-la mais tarde; não pode alterar uma resposta já registada.
+
+\subsection{UC.10 Consultar estatísticas}
+O utilizador abre o perfil e vê o total de objetos observados, o número e a percentagem de corretos, a distribuição
+por família, um gráfico e o histórico de sessões. Sem observações, o sistema convida a iniciar uma sessão.
+
+\subsection{UC.11 Exportar resultados}
+No resumo de uma sessão, ou no perfil, o utilizador escolhe o formato (PDF, CSV ou JSON) e descarrega o ficheiro.
+
+\subsection{UC.12 Carregar regras}
+O utilizador escolhe um ficheiro JSON. Se as regras forem válidas, é criada uma sessão com elas; caso contrário, o
+sistema explica o problema e não cria nada.
+
+\section{Requisitos funcionais do classificador}
+
+\begin{table}[H]
+\caption{Requisitos funcionais do classificador}\label{tab:rf-class}
+\footnotesize\setstretch{1.15}
+\begin{tabularx}{\textwidth}{@{}P{1.2cm}LP{0.9cm}@{}}
+\toprule
+Ref. & Requisito & Prior.\\
+\midrule
+RF.22 & Iniciar uma sessão com vários objetos de um conjunto pré-definido. & M\\
+RF.23 & Apresentar no ecrã a representação do objeto a classificar. & M\\
+RF.24 & Guiar o utilizador por ecrãs de decisão binária. & M\\
+RF.25 & Apresentar o objeto identificado e indicar se está correto. & M\\
+RF.26 & Guardar a lista dos objetos classificados em cada sessão. & M\\
+RF.27 & Apresentar totais, número e percentagem de objetos corretamente classificados. & M\\
+RF.28 & Apresentar resultados por família, com gráficos e tabelas. & S\\
+RF.29 & Exportar resultados em PDF, CSV ou JSON, à escolha do utilizador. & M\\
+RF.30 & Carregar regras de classificação a partir de um ficheiro JSON. & C\\
+RF.31 & Retomar uma sessão por terminar. & C\\
+\bottomrule
+\end{tabularx}
+\nota{A numeração continua a do documento de requisitos v3.1, que termina em RF.21.}
+\end{table}
+
+\section{Requisitos funcionais do catálogo e configurador}
+
+\begin{table}[H]
+\caption{Requisitos funcionais do documento de requisitos v3.1}\label{tab:rf-loja}
+\footnotesize\setstretch{1.1}
+\begin{tabularx}{\textwidth}{@{}P{1.2cm}P{3.2cm}LP{0.9cm}@{}}
+\toprule
+Ref. & Área & Requisito & Prior.\\
+\midrule
+RF.1 & Catálogo e pesquisa & Catálogo de motas & M\\
+RF.2 & & Pesquisa e filtros de motas & M\\
+RF.3 & & Visualização dos detalhes da mota & M\\
+RF.4 & Gestão de conta & Registo de utilizadores & S\\
+RF.5 & & Autenticação de utilizadores & S\\
+RF.6 & & Gestão do perfil de utilizador & C\\
+RF.7 & Configurador & Personalização de motas & M\\
+RF.8 & & Seleção de cores & M\\
+RF.9 & & Seleção de acessórios & M\\
+RF.10 & & Atualização automática do preço & M\\
+RF.11 & & Resumo da configuração & M\\
+RF.12 & & Guardar configurações & S\\
+RF.13--17 & Aluguer & Consulta, período, disponibilidade, pedido e histórico & C\\
+RF.18 & Administração & Gestão do catálogo & M\\
+RF.19 & & Gestão de versões, cores e acessórios & M\\
+RF.20 & & Gestão de utilizadores & C\\
+RF.21 & & Gestão de pedidos de aluguer & C\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Requisitos não funcionais}
+
+\begin{table}[H]
+\caption{Requisitos não funcionais}\label{tab:rnf}
+\footnotesize\setstretch{1.1}
+\begin{tabularx}{\textwidth}{@{}P{1.4cm}LP{3.2cm}P{0.9cm}@{}}
+\toprule
+Ref. & Requisito & Tipo & Prior.\\
+\midrule
+RNF.1 & Intuitividade e consistência da interface & Usabilidade & M\\
+RNF.2 & Organização passo a passo do configurador & Usabilidade & M\\
+RNF.3 & Alterações no configurador em menos de 2 s, sem recarregar a página & Desempenho & S\\
+RNF.4 & Conteúdos principais carregados em menos de 3 s & Desempenho & S\\
+RNF.5 & Interface responsiva & Responsividade & M\\
+RNF.6 & Boas práticas de acessibilidade web & Acessibilidade & S\\
+RNF.7 & Arquitetura modular do código & Manutenibilidade & M\\
+RNF.8 & Documentação e controlo de versões & Documentação & M\\
+RNF.9 & Extensibilidade do catálogo e das opções & Extensibilidade & S\\
+RNF.10 & Persistência da sessão e dos dados guardados & Fiabilidade & S\\
+\bottomrule
+\end{tabularx}
+\end{table}

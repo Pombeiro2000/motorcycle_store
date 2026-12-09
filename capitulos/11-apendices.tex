@@ -1,0 +1,74 @@
+\appendix
+
+\chapter{Formato do ficheiro de regras}\label{ap:formato}
+
+Cada pergunta tem exatamente duas alternativas; \code{next} é outra pergunta ou o \code{id} de um objeto.
+
+\begin{lstlisting}
+{
+  "name": "Folhas",
+  "objects": [
+    { "id": "uni",  "name": "Uninérvea",  "family": "Folhas" },
+    { "id": "peni", "name": "Peninérvea", "family": "Folhas" }
+  ],
+  "root": {
+    "question": "Quantas nervuras principais tem a folha?",
+    "options": [
+      { "label": "Uma só",  "next": "uni" },
+      { "label": "Várias",  "next": "peni" }
+    ]
+  }
+}
+\end{lstlisting}
+
+\chapter{Instruções de execução}
+
+Requisitos: Git e Docker Desktop.
+
+\begin{lstlisting}
+git clone https://github.com/Pombeiro2000/motorcycle_store.git
+cd motorcycle_store
+git switch classificador-motas
+docker compose up --build
+\end{lstlisting}
+
+A aplicação fica em \url{http://localhost:5173} e existe uma conta de demonstração
+(\code{demo@motas.pt}, palavra-passe \code{demo1234}), criada apenas em desenvolvimento.
+
+\chapter{Créditos das fotografias}\label{ap:creditos}
+
+Fotografias do Wikimedia Commons, redimensionadas para a aplicação. A ligação de cada uma leva à página com o título,
+o autor e os termos da licença.
+
+{\footnotesize\setstretch{1.1}
+\begin{longtable}{@{}p{1.7cm}P{6.8cm}P{3.1cm}p{2cm}@{}}
+\toprule
+Ficheiro & Autor & Licença & Página\\
+\midrule
+\endhead
+m01.jpg & Jonhjortur & CC BY-SA 3.0 & \href{https://commons.wikimedia.org/wiki/File:Honda-shadow-sabre-1100.jpg}{ligação}\\
+m13.jpg & Kure & CC BY-SA 2.5 & \href{https://commons.wikimedia.org/wiki/File:Honda_Shadow2.jpg}{ligação}\\
+m02.jpg & PekePON & CC BY-SA 3.0 & \href{https://commons.wikimedia.org/wiki/File:Yamaha_TMAX_2007TMS.jpg}{ligação}\\
+m14.jpg & Snowdog & Public domain & \href{https://commons.wikimedia.org/wiki/File:Yamaha_Tmax_2007.jpg}{ligação}\\
+m03.jpg & Y Sekiai & CC BY-SA 4.0 & \href{https://commons.wikimedia.org/wiki/File:KTM_350_EXC-F.JPG}{ligação}\\
+m15.jpg & Ministerie van Defensie & CC BY-SA 4.0 & \href{https://commons.wikimedia.org/wiki/File:KTM_350_EXC_defensie_luchtmobiel.jpg}{ligação}\\
+m04.jpg & Photo by Spc. Jim Wilt & Public domain & \href{https://commons.wikimedia.org/wiki/File:Yamaha_YZF_R1-silver-grey.Wilt.jpg}{ligação}\\
+m16.jpg & Rainmaker47 & CC BY-SA 4.0 & \href{https://commons.wikimedia.org/wiki/File:1998_Yamaha_YZF-R1_in_the_Yamaha_Communication_Plaza.JPG}{ligação}\\
+m05.jpg & San Andreas & CC BY-SA 4.0 & \href{https://commons.wikimedia.org/wiki/File:BMW_R1250GS_HP_2018-10-12.jpg}{ligação}\\
+m17.jpg & Klaas van Buiten & CC BY-SA 4.0 & \href{https://commons.wikimedia.org/wiki/File:BMW_R1250.jpg}{ligação}\\
+m06.jpg & Corvettec6r & CC BY-SA 4.0 & \href{https://commons.wikimedia.org/wiki/File:Husqvarna_701_Supermoto_2021.jpg}{ligação}\\
+m18.jpg & Jonny Canterbury & CC0 & \href{https://commons.wikimedia.org/wiki/File:Marco_Caribotti_Supermoto_on_Tarmac.jpg}{ligação}\\
+m07.jpg & Khaosaming & CC BY-SA 3.0 & \href{https://commons.wikimedia.org/wiki/File:Honda_PCX125_2011_Front.JPG}{ligação}\\
+m19.jpg & Chanokchon & CC BY-SA 4.0 & \href{https://commons.wikimedia.org/wiki/File:2021_Honda_PCX_160_ABS_(New_Color).jpg}{ligação}\\
+m08.jpg & Rouv1505 & CC BY-SA 4.0 & \href{https://commons.wikimedia.org/wiki/File:Triumph-Scrambler-1200XE_(MY24).jpg}{ligação}\\
+m20.jpg & MotorideSA & CC BY-SA 4.0 & \href{https://commons.wikimedia.org/wiki/File:Triumph_Scrambler_1200_XE.jpg}{ligação}\\
+m09.jpg & Rainmaker47 & CC BY-SA 3.0 & \href{https://commons.wikimedia.org/wiki/File:Honda_GOLD_WING_in_the_Honda_Collection_Hall.JPG}{ligação}\\
+m21.jpg & Rikita & CC BY 4.0 & \href{https://commons.wikimedia.org/wiki/File:Honda_GL1500_Gold_Wing.jpg}{ligação}\\
+m10.jpg & PekePON & CC BY-SA 3.0 & \href{https://commons.wikimedia.org/wiki/File:YAMAHA_YZ450F_2010-1_Yamaha_Communication_Plaza.jpg}{ligação}\\
+m22.jpg & Antramir & CC BY-SA 3.0 & \href{https://commons.wikimedia.org/wiki/File:Yamaha_YZ_490_2012_570.jpg}{ligação}\\
+m11.jpg & T.doi.z900 & CC BY-SA 4.0 & \href{https://commons.wikimedia.org/wiki/File:KawasakiZ900.jpg}{ligação}\\
+m23.jpg & Kawasaki ninja 400 & CC0 & \href{https://commons.wikimedia.org/wiki/File:2026_Kawasaki_Z900.jpg}{ligação}\\
+m12.jpg & Kiranpawar3210 & CC BY-SA 4.0 & \href{https://commons.wikimedia.org/wiki/File:Royal_Enfield_Continental_GT_650.jpg}{ligação}\\
+m24.jpg & Cjp24 & CC BY-SA 4.0 & \href{https://commons.wikimedia.org/wiki/File:Royal_Enfield_Continental_GT_650_(1).jpg}{ligação}\\
+\bottomrule
+\end{longtable}}
