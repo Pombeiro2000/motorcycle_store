@@ -6,6 +6,8 @@ import { ErrorAlert, Spinner } from '../components/ui'
 import { api, errorMessage } from '../services/api'
 import type { KeyNode, Observation, SessionDetail } from '../types'
 
+
+
 /** Percorre a chave com as escolhas já feitas e devolve a pergunta atual. */
 function currentNode(root: KeyNode, choices: number[]): KeyNode {
   return choices.reduce((node, choice) => node.options[choice]!.next as KeyNode, root)
@@ -19,12 +21,17 @@ function ObjectImage({ observation }: { observation: Observation }) {
       </p>
     )
   }
+
+
   return (
-    <img
-      src={observation.image}
-      alt={`Objeto ${observation.position} a classificar`}
-      className="mx-auto aspect-[3/2] w-full max-w-xl rounded-xl border border-zinc-200 bg-white object-contain"
-    />
+
+     <div className="mx-auto w-full max-w-xl overflow-hidden rounded-xl border border-zinc-200 bg-white">
+      <img
+        src={observation.image}
+        alt={`Objeto ${observation.position} a classificar`}
+        className="aspect-[3/2] w-full cursor-zoom-in object-contain transition-transform duration-300 ease-out hover:scale-110 motion-reduce:transition-none motion-reduce:hover:scale-100"
+      />
+    </div>
   )
 }
 
@@ -106,7 +113,10 @@ export function SessionPage() {
 
   if (showSummary) {
     return (
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div
+      
+        className="mx-auto max-w-3xl space-y-6 "
+      >
         {progress}
         <h1 className="text-center text-3xl font-bold">Resultado da sessão</h1>
         <p className="text-center text-zinc-600">
@@ -163,7 +173,9 @@ export function SessionPage() {
   const node = observation.answered ? null : currentNode(session.root, choices)
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div
+    key={`${position}-${choices.length}-${observation.answered}`}
+    className="mx-auto max-w-3xl space-y-5 animate-step-in">
       {progress}
       {error && <ErrorAlert>{error}</ErrorAlert>}
       <ObjectImage observation={observation} />
@@ -177,7 +189,7 @@ export function SessionPage() {
               type="button"
               disabled={busy}
               onClick={() => choose(i)}
-              className="flex w-full items-center gap-4 border-t border-zinc-200 px-4 py-4 text-left hover:bg-red-50 disabled:opacity-60"
+              className="flex w-full items-center gap-4 border-t border-zinc-200 px-4 py-4 text-left hover:bg-red-50 disabled:opacity-60 transition-all duration-150 hover:translate-x-0.5 hover:border-zinc-300 motion-reduce:transition-none motion-reduce:hover:translate-x-0"
             >
               <span className="text-3xl font-light text-zinc-500">{i === 0 ? 'A' : 'B'}</span>
               <span>{option.label}</span>
