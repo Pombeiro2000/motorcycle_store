@@ -7,7 +7,7 @@ import { useAuth } from '../context/auth'
 import { api, errorMessage } from '../services/api'
 import type { Statistics } from '../types'
 import { formatDate } from '../utils/format'
-
+import { PageHeader } from '../components/cabecalhosHeader'
 export function ProfilePage() {
   const { user } = useAuth()
   const [stats, setStats] = useState<Statistics | null>(null)
@@ -28,10 +28,12 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">Perfil de {user?.name}</h1>
-        {stats.total > 0 && <ExportControl label="Exportar tudo" />}
-      </div>
+      <PageHeader
+        eyebrow="Estatísticas"
+        title={`Perfil de ${user?.name ?? ''}`}
+        subtitle="Resumo do teu progresso na chave dicotómica e histórico de sessões."
+        action={stats.total > 0 && <ExportControl label="Exportar tudo" />}
+      />
 
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {cards.map((c) => (
