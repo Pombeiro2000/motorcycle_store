@@ -46,7 +46,7 @@ export function ClassifyPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto  space-y-6">
       <PageHeader
         eyebrow="Chave dicotómica"
         title="Classifique as motas"
