@@ -1,0 +1,64 @@
+# Produção: docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# Ver DEPLOY.md. Diferenças para o docker-compose.yml de desenvolvimento:
+#  - imagens "prod" (frontend compilado servido por nginx, backend compilado com node)
+#  - sem código montado como volume, sem hot reload
+#  - a base de dados e a API não ficam expostas: só o nginx (porta HTTP_PORT)
+#  - segredos obrigatórios via .env.prod
+
+name: motoconfig-prod
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env.prod}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env.prod}
+      POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB no .env.prod}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      target: prod
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env.prod (32+ caracteres)}
+      JWT_EXPIRES_HOURS: ${JWT_EXPIRES_HOURS:-24}
+      # false só se o site for servido por HTTP simples (sem HTTPS) fora de localhost
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      TRUST_PROXY: 1 # atrás do nginx
+      CORS_ORIGIN: ${PUBLIC_URL:-http://localhost:8080}
+      SEED_DEMO_USER: ${SEED_DEMO_USER:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      target: prod
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db-data:

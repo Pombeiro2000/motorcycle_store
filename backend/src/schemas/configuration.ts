@@ -1,22 +1,18 @@
 import { z } from 'zod'
 
-const id = z.coerce.number().int().positive()
+const id = z.number().int().positive()
 
-export const idParamSchema = z.object({ id })
-
-// O preço nunca vem do cliente: é sempre calculado no servidor a partir das escolhas.
-export const selectionSchema = z.object({
+export const configurationInputSchema = z.object({
+  name: z.string().trim().min(1, 'O nome é obrigatório').max(100),
   versionId: id,
   colorId: id,
   accessoryIds: z
     .array(id)
     .max(50)
     .default([])
-    .transform((ids) => [...new Set(ids)]), // ignora repetidos
+    .transform((ids) => [...new Set(ids)]),
 })
 
-export const configurationSchema = selectionSchema.extend({
-  name: z.string().trim().min(1, 'O nome é obrigatório').max(100),
-})
+export type ConfigurationInput = z.infer<typeof configurationInputSchema>
 
-export type Selection = z.infer<typeof selectionSchema>
+export const idParamSchema = z.coerce.number().int().positive()

@@ -1,135 +1,115 @@
-import { Prisma } from '../generated/prisma/client.js'
+import type { Prisma } from '../generated/prisma/client.js'
 import { HttpError } from '../lib/httpError.js'
 import { prisma } from '../lib/prisma.js'
-import type { Selection } from '../schemas/configuration.js'
+import type { ConfigurationInput } from '../schemas/configuration.js'
+import { priceConfiguration } from './pricing.js'
 
-/**
- * Valida as escolhas (a cor e os acessórios têm de pertencer ao modelo da versão)
- * e calcula o preço total em cêntimos.
- */
-export async function priceSelection({ versionId, colorId, accessoryIds }: Selection) {
-  const version = await prisma.version.findUnique({
-    where: { id: versionId },
-    include: { model: { select: { id: true, name: true, slug: true } } },
-  })
-  if (!version) throw new HttpError(400, 'Versão inválida')
-
-  const color = await prisma.color.findUnique({ where: { id: colorId } })
-  if (!color || color.modelId !== version.modelId) throw new HttpError(400, 'Cor não disponível para este modelo')
-
-  const compatible = accessoryIds.length
-    ? await prisma.modelAccessory.findMany({
-        where: { modelId: version.modelId, accessoryId: { in: accessoryIds } },
-        include: { accessory: true },
-      })
-    : []
-  if (compatible.length !== accessoryIds.length) {
-    throw new HttpError(400, 'Há acessórios que não são compatíveis com este modelo')
-  }
-  const accessories = compatible
-    .map(({ accessory }) => accessory)
-    .sort((a, b) => a.category.localeCompare(b.category, 'pt') || a.name.localeCompare(b.name, 'pt'))
-
-  const totalPrice = version.basePrice + color.extraPrice + accessories.reduce((sum, a) => sum + a.price, 0)
-
-  return { model: version.model, version, color, accessories, totalPrice }
-}
-
-/** Resumo do preço (para o configurador mostrar sem guardar). */
-export async function quote(selection: Selection) {
-  const { model, version, color, accessories, totalPrice } = await priceSelection(selection)
-  return {
-    model,
-    version: { id: version.id, name: version.name, basePrice: version.basePrice },
-    color: { id: color.id, name: color.name, hexCode: color.hexCode, extraPrice: color.extraPrice },
-    accessories: accessories.map(({ id, name, category, price }) => ({ id, name, category, price })),
-    totalPrice,
-  }
-}
-
-const include = {
-  version: { include: { model: { select: { id: true, name: true, slug: true } } } },
+const configurationInclude = {
+  version: { include: { model: true } },
   color: true,
   accessories: { include: { accessory: true } },
 } satisfies Prisma.ConfigurationInclude
 
-type ConfigurationWithRelations = Prisma.ConfigurationGetPayload<{ include: typeof include }>
+type ConfigurationWithRelations = Prisma.ConfigurationGetPayload<{ include: typeof configurationInclude }>
 
+/** Formato devolvido pela API. */
 function toDto(c: ConfigurationWithRelations) {
+  const { model, ...version } = c.version
   return {
     id: c.id,
     name: c.name,
     totalPrice: c.totalPrice,
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
-    model: c.version.model,
-    version: { id: c.version.id, name: c.version.name, basePrice: c.version.basePrice },
+    model: { id: model.id, name: model.name, slug: model.slug, category: model.category },
+    version: {
+      id: version.id,
+      name: version.name,
+      basePrice: version.basePrice,
+      engineCc: version.engineCc,
+      powerHp: version.powerHp,
+    },
     color: { id: c.color.id, name: c.color.name, hexCode: c.color.hexCode, extraPrice: c.color.extraPrice },
     accessories: c.accessories
-      .map(({ accessory: { id, name, category, price } }) => ({ id, name, category, price }))
-      .sort((a, b) => a.category.localeCompare(b.category, 'pt') || a.name.localeCompare(b.name, 'pt')),
+      .map(({ accessory: a }) => ({ id: a.id, name: a.name, category: a.category, price: a.price }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt')),
   }
 }
 
-const notFound = () => new HttpError(404, 'Configuração não encontrada')
+/** Carrega versão, cor e acessórios do catálogo, valida a combinação e devolve o preço total. */
+async function computeTotal(input: ConfigurationInput): Promise<number> {
+  const [version, color, accessories] = await Promise.all([
+    prisma.version.findUnique({ where: { id: input.versionId } }),
+    prisma.color.findUnique({ where: { id: input.colorId } }),
+    prisma.accessory.findMany({
+      where: { id: { in: input.accessoryIds } },
+      include: { models: { select: { modelId: true } } },
+    }),
+  ])
+  if (!version) throw new HttpError(400, 'Versão inexistente')
+  if (!color) throw new HttpError(400, 'Cor inexistente')
+  if (accessories.length !== input.accessoryIds.length) throw new HttpError(400, 'Acessório inexistente')
+
+  const result = priceConfiguration(
+    version,
+    color,
+    accessories.map((a) => ({ id: a.id, price: a.price, compatibleModelIds: a.models.map((m) => m.modelId) })),
+  )
+  if (!result.ok) throw new HttpError(400, result.error)
+  return result.total
+}
 
 export async function listConfigurations(userId: number) {
-  const list = await prisma.configuration.findMany({ where: { userId }, include, orderBy: { updatedAt: 'desc' } })
-  return list.map(toDto)
-}
-
-/** Só devolve configurações do próprio utilizador (as de outros dão 404, para não revelar que existem). */
-export async function getConfiguration(userId: number, id: number) {
-  const configuration = await prisma.configuration.findFirst({ where: { id, userId }, include })
-  if (!configuration) throw notFound()
-  return toDto(configuration)
-}
-
-export async function createConfiguration(userId: number, data: Selection & { name: string }) {
-  const priced = await priceSelection(data)
-  try {
-    const configuration = await prisma.configuration.create({
-      data: {
-        userId,
-        name: data.name,
-        versionId: priced.version.id,
-        colorId: priced.color.id,
-        totalPrice: priced.totalPrice,
-        accessories: { create: priced.accessories.map((a) => ({ accessoryId: a.id })) },
-      },
-      include,
-    })
-    return toDto(configuration)
-  } catch (err) {
-    // O utilizador do token já não existe (conta apagada)
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') {
-      throw new HttpError(401, 'Sessão inválida ou expirada')
-    }
-    throw err
-  }
-}
-
-export async function updateConfiguration(userId: number, id: number, data: Selection & { name: string }) {
-  const existing = await prisma.configuration.findFirst({ where: { id, userId }, select: { id: true } })
-  if (!existing) throw notFound()
-
-  const priced = await priceSelection(data)
-  const configuration = await prisma.configuration.update({
-    where: { id },
-    data: {
-      name: data.name,
-      versionId: priced.version.id,
-      colorId: priced.color.id,
-      totalPrice: priced.totalPrice,
-      // Substitui a lista de acessórios pela nova
-      accessories: { deleteMany: {}, create: priced.accessories.map((a) => ({ accessoryId: a.id })) },
-    },
-    include,
+  const rows = await prisma.configuration.findMany({
+    where: { userId },
+    include: configurationInclude,
+    orderBy: { updatedAt: 'desc' },
   })
-  return toDto(configuration)
+  return rows.map(toDto)
+}
+
+export async function getConfiguration(userId: number, id: number) {
+  // Filtrar também por userId: configurações de outros utilizadores dão 404
+  const row = await prisma.configuration.findFirst({ where: { id, userId }, include: configurationInclude })
+  if (!row) throw new HttpError(404, 'Configuração não encontrada')
+  return toDto(row)
+}
+
+export async function createConfiguration(userId: number, input: ConfigurationInput) {
+  const totalPrice = await computeTotal(input)
+  const row = await prisma.configuration.create({
+    data: {
+      userId,
+      name: input.name,
+      versionId: input.versionId,
+      colorId: input.colorId,
+      totalPrice,
+      accessories: { create: input.accessoryIds.map((accessoryId) => ({ accessoryId })) },
+    },
+    include: configurationInclude,
+  })
+  return toDto(row)
+}
+
+export async function updateConfiguration(userId: number, id: number, input: ConfigurationInput) {
+  const totalPrice = await computeTotal(input)
+  // updateMany com userId garante que só se altera uma configuração do próprio utilizador
+  const row = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.configuration.updateMany({
+      where: { id, userId },
+      data: { name: input.name, versionId: input.versionId, colorId: input.colorId, totalPrice },
+    })
+    if (count === 0) throw new HttpError(404, 'Configuração não encontrada')
+    await tx.configurationAccessory.deleteMany({ where: { configurationId: id } })
+    await tx.configurationAccessory.createMany({
+      data: input.accessoryIds.map((accessoryId) => ({ configurationId: id, accessoryId })),
+    })
+    return tx.configuration.findUniqueOrThrow({ where: { id }, include: configurationInclude })
+  })
+  return toDto(row)
 }
 
 export async function deleteConfiguration(userId: number, id: number) {
   const { count } = await prisma.configuration.deleteMany({ where: { id, userId } })
-  if (count === 0) throw notFound()
+  if (count === 0) throw new HttpError(404, 'Configuração não encontrada')
 }

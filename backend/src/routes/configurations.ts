@@ -1,46 +1,45 @@
-import { Router } from 'express'
+import { Router, type Request } from 'express'
+import { HttpError } from '../lib/httpError.js'
 import { currentUserId, requireAuth } from '../middleware/requireAuth.js'
-import { configurationSchema, idParamSchema, selectionSchema } from '../schemas/configuration.js'
+import { configurationInputSchema, idParamSchema } from '../schemas/configuration.js'
 import {
   createConfiguration,
   deleteConfiguration,
   getConfiguration,
   listConfigurations,
-  quote,
   updateConfiguration,
 } from '../services/configurations.js'
 
-// Configurador e configurações guardadas: tudo exige sessão
 export const configurationsRouter = Router()
+
 configurationsRouter.use(requireAuth)
 
-// Calcula o preço de uma combinação sem a guardar (valida versão, cor e acessórios)
-configurationsRouter.post('/quote', async (req, res) => {
-  res.json(await quote(selectionSchema.parse(req.body)))
-})
+function configurationId(req: Request<{ id: string }>): number {
+  const parsed = idParamSchema.safeParse(req.params.id)
+  if (!parsed.success) throw new HttpError(404, 'Configuração não encontrada')
+  return parsed.data
+}
 
 configurationsRouter.get('/', async (req, res) => {
   res.json(await listConfigurations(currentUserId(req)))
 })
 
 configurationsRouter.get('/:id', async (req, res) => {
-  const { id } = idParamSchema.parse(req.params)
-  res.json(await getConfiguration(currentUserId(req), id))
+  res.json(await getConfiguration(currentUserId(req), configurationId(req)))
 })
 
 configurationsRouter.post('/', async (req, res) => {
-  const data = configurationSchema.parse(req.body)
-  res.status(201).json(await createConfiguration(currentUserId(req), data))
+  const input = configurationInputSchema.parse(req.body)
+  res.status(201).json(await createConfiguration(currentUserId(req), input))
 })
 
 configurationsRouter.put('/:id', async (req, res) => {
-  const { id } = idParamSchema.parse(req.params)
-  const data = configurationSchema.parse(req.body)
-  res.json(await updateConfiguration(currentUserId(req), id, data))
+  const id = configurationId(req)
+  const input = configurationInputSchema.parse(req.body)
+  res.json(await updateConfiguration(currentUserId(req), id, input))
 })
 
 configurationsRouter.delete('/:id', async (req, res) => {
-  const { id } = idParamSchema.parse(req.params)
-  await deleteConfiguration(currentUserId(req), id)
+  await deleteConfiguration(currentUserId(req), configurationId(req))
   res.status(204).end()
 })
