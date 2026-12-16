@@ -95,3 +95,11 @@ m12.jpg: Royal Enfield Continental GT 650.jpg
 m24.jpg: Royal Enfield Continental GT 650 (1).jpg
   Autor: Cjp24 | Licença: CC BY-SA 4.0
   https://commons.wikimedia.org/wiki/File:Royal_Enfield_Continental_GT_650_(1).jpg
+
+hero-moto.svg: 
+  Autor: macrovector (Magnific.com) | Licença: Free for commercial use WITH ATTRIBUTION
+  https://www.magnific.com/br/vetores-gratis/de-motocicleta-de-cor-vermelha-isolada-no-fundo-branco_9648067.htm
+
+icones-u(step-1-observa;step-2-decide;step-3-confirma): Lucide Icons
+  Autor: Lucide Contributors | Licença: ISC
+  https://lucide.dev

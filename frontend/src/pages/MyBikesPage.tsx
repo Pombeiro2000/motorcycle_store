@@ -7,7 +7,7 @@ import { btn } from '../components/styles'
 import { api, errorMessage } from '../services/api'
 import { formatDate, formatPrice } from '../utils/format'
 import type { Configuration } from '../types'
-
+import { PageHeader } from '../components/cabecalhosHeader'
 type SortKey = 'recent' | 'oldest' | 'price-asc' | 'price-desc'
 
 const sorters: Record<SortKey, (a: Configuration, b: Configuration) => number> = {
@@ -40,37 +40,39 @@ export function MyBikesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">As minhas motas</h1>
-          {items && (
-            <p className="text-zinc-600">
-              {items.length === 1 ? '1 configuração guardada' : `${items.length} configurações guardadas`}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap items-end gap-3">
-          {items && items.length > 1 && (
-            <label className="text-sm">
-              <span className="mb-1 block font-medium text-zinc-700">Ordenar por</span>
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortKey)}
-                className="rounded-lg border border-zinc-300 bg-white px-3 py-2 shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 focus:outline-none"
-              >
-                <option value="recent">Mais recentes</option>
-                <option value="oldest">Mais antigas</option>
-                <option value="price-asc">Preço: mais baixo</option>
-                <option value="price-desc">Preço: mais alto</option>
-              </select>
-            </label>
-          )}
-          <Link to="/modelos" className={btn.primary}>
-            Nova configuração
-          </Link>
-        </div>
-      </div>
-
+  <PageHeader
+        eyebrow="Garagem"
+        title="As minhas motas"
+        subtitle={
+          items
+            ? items.length === 1
+              ? '1 configuração guardada'
+              : `${items.length} configurações guardadas`
+            : undefined
+        }
+        action={
+          <div className="flex flex-wrap items-end gap-3">
+            {items && items.length > 1 && (
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-zinc-700">Ordenar por</span>
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as SortKey)}
+                  className="rounded-lg border border-zinc-300 bg-white px-3 py-2 shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 focus:outline-none"
+                >
+                  <option value="recent">Mais recentes</option>
+                  <option value="oldest">Mais antigas</option>
+                  <option value="price-asc">Preço: mais baixo</option>
+                  <option value="price-desc">Preço: mais alto</option>
+                </select>
+              </label>
+            )}
+            <Link to="/modelos" className={btn.primary}>
+              Nova configuração
+            </Link>
+          </div>
+        }
+      />
       {error && (
         <ErrorAlert
           onRetry={

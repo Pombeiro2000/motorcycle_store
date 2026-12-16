@@ -4,7 +4,7 @@ import { btn } from '../components/styles'
 import { ErrorAlert } from '../components/ui'
 import { api, errorMessage } from '../services/api'
 import type { SessionDetail, SessionSummary } from '../types'
-
+import { PageHeader } from '../components/cabecalhosHeader'
 /** Início de uma sessão de classificação (com a chave de motas ou com regras carregadas). */
 export function ClassifyPage() {
   const navigate = useNavigate()
@@ -46,11 +46,12 @@ export function ClassifyPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Classificar motas</h1>
-        <p className="text-zinc-600">Cada sessão tem 10 motas. Não há limite de tempo.</p>
-      </div>
+    <div className="mx-auto  space-y-6">
+      <PageHeader
+        eyebrow="Chave dicotómica"
+        title="Classifique as motas"
+        subtitle="Cada sessão tem 10 motas. Não há limite de tempo."
+      />
 
       {error && <ErrorAlert>{error}</ErrorAlert>}
 

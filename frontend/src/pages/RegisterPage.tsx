@@ -38,8 +38,8 @@ export function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-sm space-y-6">
-      <h1 className="text-center text-2xl font-bold">Criar conta</h1>
       <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm" noValidate>
+      <h1 className="text-center text-2xl font-bold">Criar conta</h1>
         {error && <ErrorAlert>{error}</ErrorAlert>}
         <Field id="name" label="Nome" autoComplete="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
         <Field id="email" label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
